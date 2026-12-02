@@ -639,10 +639,10 @@ npf(static void, imguiInit,
   RedHandleQueue          ,optionalQueue
 )
 {
-  const int REII_DEAR_IMGUI_2016_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT = 4;
+  const int REII_DEAR_IMGUI_2016_REQUIRED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT = 4;
   {
     vf_handle_context_t * ctx = (vf_handle_context_t *)context;
-    REDGPU_2_EXPECTFL(ctx->gpuInfo->minArrayRORWStructMemberRangeBytesAlignment == REII_DEAR_IMGUI_2016_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT || !"REII Dear ImGui 2016 expects a certain GPU struct member binding alignment for reiiCommandBindStorageRaw() calls to work as expected.");
+    REDGPU_2_EXPECTFL(ctx->gpuInfo->minArrayRORWStructMemberRangeBytesAlignment == REII_DEAR_IMGUI_2016_REQUIRED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT || !"REII Dear ImGui 2016 requires a certain GPU struct member binding alignment for reiiCommandBindStorageRaw() calls to work as expected.");
     // NOTE(Constantine):
     // For Intel GPUs on Windows that have gpuInfo->minArrayRORWStructMemberRangeBytesAlignment == 64,
     // I can later add commits to push empty values to vertex data universal stacks to align as needed.

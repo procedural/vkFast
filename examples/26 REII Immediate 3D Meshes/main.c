@@ -54,11 +54,11 @@ int main() {
   gpu_handle_context_t ctx = vfContextInit(1, NULL, FF, LL);
   vfWindowFullscreen(ctx, window_handle, "[vkFast] REII Immediate 3D Meshes", window_w, window_h, 0, RED_PRESENT_VSYNC_MODE_ON, FF, LL);
 
-  const int EXAMPLE_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT = 4;
+  const int EXAMPLE_REQUIRED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT = 4;
 
   {
     vf_handle_context_t * context = (vf_handle_context_t *)ctx;
-    REDGPU_2_EXPECTFL(context->gpuInfo->minArrayRORWStructMemberRangeBytesAlignment == EXAMPLE_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT || !"This example app expects a certain GPU struct member binding alignment for reiiCommandBindStorageRaw() calls to work as expected.");
+    REDGPU_2_EXPECTFL(context->gpuInfo->minArrayRORWStructMemberRangeBytesAlignment == EXAMPLE_REQUIRED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT || !"This example app requires a certain GPU struct member binding alignment for reiiCommandBindStorageRaw() calls to work as expected.");
   }
 
   const unsigned array65536[2] = {65536, 65536};
@@ -81,8 +81,8 @@ int main() {
   reiiUniStackViewAndAdvanceExFL(&vertexDataStack, 245040, &col_stack, FF, LL);
 
   {
-    REDGPU_2_EXPECTFL((pos_stack.storageRaw.arrayRangeBytesFirst % EXAMPLE_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT) == 0);
-    REDGPU_2_EXPECTFL((col_stack.storageRaw.arrayRangeBytesFirst % EXAMPLE_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT) == 0);
+    REDGPU_2_EXPECTFL((pos_stack.storageRaw.arrayRangeBytesFirst % EXAMPLE_REQUIRED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT) == 0);
+    REDGPU_2_EXPECTFL((col_stack.storageRaw.arrayRangeBytesFirst % EXAMPLE_REQUIRED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT) == 0);
   }
 
   #include "mesh.vs.h"
