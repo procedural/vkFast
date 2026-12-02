@@ -54,13 +54,20 @@ int main() {
   gpu_handle_context_t ctx = vfContextInit(1, NULL, FF, LL);
   vfWindowFullscreen(ctx, window_handle, "[vkFast] REII Immediate 3D Meshes", window_w, window_h, 0, RED_PRESENT_VSYNC_MODE_ON, FF, LL);
 
+  const int EXAMPLE_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT = 4;
+
+  {
+    vf_handle_context_t * context = (vf_handle_context_t *)ctx;
+    REDGPU_2_EXPECTFL(context->gpuInfo->minArrayRORWStructMemberRangeBytesAlignment == EXAMPLE_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT || !"This example app expects a certain GPU struct member binding alignment for reiiCommandBindStorageRaw() calls to work as expected.");
+  }
+
   const unsigned array65536[2] = {65536, 65536};
 
   gpu_thread_t gpu_thread = NULL;
   vfGpuThreadCreate(ctx, 1, &gpu_thread, NULL, FF, LL);
 
   VfeReBARMallocShared vertexDataHandles = {0};
-  volatile ReiiVec4 * vertexData = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 64/*mb*/ * 1024 * 1024, &vertexDataHandles);
+  volatile ReiiVec4 * vertexData = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 245040 + 245040, &vertexDataHandles);
 
   ReiiUniStack vertexDataStack = {0};
   vertexDataStack.arrayHandle         = vertexDataHandles.array.handle;
@@ -70,8 +77,13 @@ int main() {
 
   ReiiUniStack pos_stack = {0};
   ReiiUniStack col_stack = {0};
-  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, 32/*mb*/ * 1024 * 1024, &pos_stack, FF, LL);
-  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, 32/*mb*/ * 1024 * 1024, &col_stack, FF, LL);
+  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, 245040, &pos_stack, FF, LL);
+  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, 245040, &col_stack, FF, LL);
+
+  {
+    REDGPU_2_EXPECTFL((pos_stack.storageRaw.arrayRangeBytesFirst % EXAMPLE_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT) == 0);
+    REDGPU_2_EXPECTFL((col_stack.storageRaw.arrayRangeBytesFirst % EXAMPLE_EXPECTED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT) == 0);
+  }
 
   #include "mesh.vs.h"
   #include "mesh.fs.h"
