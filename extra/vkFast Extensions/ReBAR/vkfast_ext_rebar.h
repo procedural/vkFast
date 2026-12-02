@@ -35,6 +35,8 @@ npf(VFE_REBAR_API_PRE void     VFE_REBAR_API_POST, vfeReBARGetMemoryBudget,     
 npf(VFE_REBAR_API_PRE uint64_t VFE_REBAR_API_POST, vfeReBARGetMaxMallocSharedSize, gpu_handle_context_t,context);
 npf(VFE_REBAR_API_PRE void *   VFE_REBAR_API_POST, vfeReBARMallocShared,           gpu_handle_context_t,context, uint64_t,bytesCount, VfeReBARMallocShared *,outArray);
 npf(VFE_REBAR_API_PRE void *   VFE_REBAR_API_POST, vfeReBARMallocSharedExact,      gpu_handle_context_t,context, uint64_t,bytesCount, VfeReBARMallocShared *,outArray);
+npf(VFE_REBAR_API_PRE void *   VFE_REBAR_API_POST, vfeReBARMallocSharedFL,         gpu_handle_context_t,context, uint64_t,bytesCount, VfeReBARMallocShared *,outArray, const char *,optionalFile, int,optionalLine);
+npf(VFE_REBAR_API_PRE void *   VFE_REBAR_API_POST, vfeReBARMallocSharedExactFL,    gpu_handle_context_t,context, uint64_t,bytesCount, VfeReBARMallocShared *,outArray, const char *,optionalFile, int,optionalLine);
 npf(VFE_REBAR_API_PRE void     VFE_REBAR_API_POST, vfeReBARFreeShared,             gpu_handle_context_t,context, VfeReBARMallocShared *,array);
 
 #ifdef VFE_REBAR_IMPLEMENTATION
@@ -68,27 +70,15 @@ VFE_REBAR_API_PRE uint64_t VFE_REBAR_API_POST vfeReBARGetMaxMallocSharedSize(gpu
   return (uint64_t)vkfast->gpuInfo->maxArrayRORWStructMemberRangeBytesCount;
 }
 
-static void * vfeReBARInternalMallocShared(gpu_handle_context_t context, uint64_t bytesCount, VfeReBARMallocShared * outArray, RedBool32 isExact) {
-  const char * optionalFile = NULL;
-  int optionalLine = 0;
-
+static void * vfeReBARInternalMallocShared(gpu_handle_context_t context, uint64_t bytesCount, VfeReBARMallocShared * outArray, RedBool32 isExact, const char * optionalFile, int optionalLine) {
   vf_handle_context_t * vkfast = (vf_handle_context_t *)(void *)context;
 
   RedHandleGpu gpu = vkfast->gpu;
 
   REDGPU_2_EXPECTWG(!"vfeReBARMallocShared() expects input bytesCount > 0" || bytesCount > 0);
 
-  uint64_t originalBytesCount = bytesCount;
-
-  if (isExact == 0) {
-    uint64_t alignedBytesCount = bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, 64); // NOTE(Constantine)(Sep 13, 2026): Intel GPUs prefer 64-byte aligned memory allocations.
-    bytesCount = alignedBytesCount;
-  }
-
   RedArray array = {0};
   {
-    const uint64_t maxAllowedOverallocationBytesCount = 0;
-
     np(redCreateArray,
       context, vkfast->context,
       gpu, vkfast->gpu,
@@ -106,8 +96,13 @@ static void * vfeReBARInternalMallocShared(gpu_handle_context_t context, uint64_
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(array.handle != NULL);
+    if (isExact == 1) {
+      REDGPU_2_EXPECTWG((array.memoryBytesCount - bytesCount) == 0);
+    } else {
+      uint64_t alignedBytesCount = array.memoryBytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(array.memoryBytesCount, array.memoryBytesAlignment);
+      array.memoryBytesCount = alignedBytesCount;
+    }
     REDGPU_2_EXPECTWG(REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(array.memoryBytesCount, array.memoryBytesAlignment) == 0);
-    REDGPU_2_EXPECTWG((array.memoryBytesCount - bytesCount) <= maxAllowedOverallocationBytesCount);
   }
 
   const uint64_t minAllowedBytesCount = 200ULL * 1024*1024; // NOTE(Constantine): Requiring 200 MB of ReBAR VRAM minimum.
@@ -164,7 +159,7 @@ static void * vfeReBARInternalMallocShared(gpu_handle_context_t context, uint64_
     gpu, vkfast->gpu,
     mappableMemory, memory,
     mappableMemoryBytesFirst, 0,
-    mappableMemoryBytesCount, originalBytesCount,
+    mappableMemoryBytesCount, bytesCount,
     outVolatilePointer, &volatilePointerReBAR,
     outStatuses, NULL,
     optionalFile, optionalFile,
@@ -184,17 +179,25 @@ static void * vfeReBARInternalMallocShared(gpu_handle_context_t context, uint64_
   outArray->array      = array;
   outArray->memory     = memory;
   outArray->storageRaw = storageRaw;
-  outArray->bytesCount = originalBytesCount;
+  outArray->bytesCount = bytesCount;
 
   return volatilePointerReBAR;
 }
 
 VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocShared(gpu_handle_context_t context, uint64_t bytesCount, VfeReBARMallocShared * outArray) {
-  return vfeReBARInternalMallocShared(context, bytesCount, outArray, 0);
+  return vfeReBARInternalMallocShared(context, bytesCount, outArray, 0, NULL, 0);
 }
 
 VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedExact(gpu_handle_context_t context, uint64_t bytesCount, VfeReBARMallocShared * outArray) {
-  return vfeReBARInternalMallocShared(context, bytesCount, outArray, 1);
+  return vfeReBARInternalMallocShared(context, bytesCount, outArray, 1, NULL, 0);
+}
+
+VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_context_t context, uint64_t bytesCount, VfeReBARMallocShared * outArray, const char * optionalFile, int optionalLine) {
+  return vfeReBARInternalMallocShared(context, bytesCount, outArray, 0, optionalFile, optionalLine);
+}
+
+VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedExactFL(gpu_handle_context_t context, uint64_t bytesCount, VfeReBARMallocShared * outArray, const char * optionalFile, int optionalLine) {
+  return vfeReBARInternalMallocShared(context, bytesCount, outArray, 1, optionalFile, optionalLine);
 }
 
 VFE_REBAR_API_PRE void VFE_REBAR_API_POST vfeReBARFreeShared(gpu_handle_context_t context, VfeReBARMallocShared * array) {
