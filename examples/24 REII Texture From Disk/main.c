@@ -229,6 +229,78 @@ int main() {
     1, &gpu_thread, array65536
   );
 
+  // An example showing how to modify texture to update and show only the blue channel:
+  if (0) {
+    {
+      unsigned char * pix = texture_upload_scratch_buffer_ptr;
+      for (int y = 0; y < image_h; y += 1) {
+        for (int x = 0; x < image_w; x += 1) {
+          pix[y * image_w * 4 + x * 4 + 0] = 0;
+          pix[y * image_w * 4 + x * 4 + 1] = 0;
+          pix[y * image_w * 4 + x * 4 + 2] = pix[y * image_w * 4 + x * 4 + 2];
+          pix[y * image_w * 4 + x * 4 + 3] = 255;
+        }
+      }
+    }
+    vf_handle_context_t * vkfast = (vf_handle_context_t *)(void *)ctx;
+    uint64_t batch = np(reiiTextureCopyFromCpuBatchEx,
+      context, ctx,
+      binding, REII_TEXTURE_BINDING_2D,
+      bindingTexture, textureHandle,
+      bindingLevel, 0,
+      bindingX, 0,
+      bindingY, 0,
+      width, image_w,
+      height, image_h,
+      texelsFormat, REII_TEXTURE_TEXEL_FORMAT_RGBA,
+      texelsType, REII_TEXTURE_TEXEL_TYPE_U8,
+      texelsBytesAlignment, 4,
+      texels, &textureUploadScratchHandles.storageRaw,
+      queueFamilyIndexToSubmitCopyCommands, vkfast->mainQueueFamilyIndex,
+      gpu_threads_count, 1,
+      gpu_threads, &gpu_thread,
+      gpu_threads_array_of_65536_int_values, array65536
+    );
+    RedHandleCalls batchRaw = vfBatchGetRawHandle(ctx, batch, FF, LL);
+    uint64_t wait = vfAsyncBatchExecuteRaw(ctx, 1, &batchRaw, 1, &gpu_thread, array65536, FF, LL);
+    vfAsyncWaitToFinish(ctx, wait, FF, LL);
+    vfIdDestroy(1, &batch, FF, LL);
+  }
+
+  // An example showing how to modify texture to update and show only the blue channel, but now via recorded command:
+  if (0) {
+    {
+      unsigned char * pix = texture_upload_scratch_buffer_ptr;
+      for (int y = 0; y < image_h; y += 1) {
+        for (int x = 0; x < image_w; x += 1) {
+          pix[y * image_w * 4 + x * 4 + 0] = 0;
+          pix[y * image_w * 4 + x * 4 + 1] = 0;
+          pix[y * image_w * 4 + x * 4 + 2] = pix[y * image_w * 4 + x * 4 + 2];
+          pix[y * image_w * 4 + x * 4 + 3] = 255;
+        }
+      }
+    }
+    uint64_t batch = vfBatchBegin(ctx, batch, NULL, NULL, FF, LL);
+    np(reiiBatchImageCopyFromCpuEx,
+      context, ctx,
+      batchId, batch,
+      image, textureHandle->image.handle,
+      imageAllParts, RED_IMAGE_PART_BITFLAG_COLOR,
+      bindingLevel, 0,
+      bindingLayer, 0,
+      bindingX, 0,
+      bindingY, 0,
+      width, image_w,
+      height, image_h,
+      texels, &textureUploadScratchHandles.storageRaw
+    );
+    vfBatchEnd(ctx, batch, FF, LL);
+    RedHandleCalls batchRaw = vfBatchGetRawHandle(ctx, batch, FF, LL);
+    uint64_t wait = vfAsyncBatchExecuteRaw(ctx, 1, &batchRaw, 1, &gpu_thread, array65536, FF, LL);
+    vfAsyncWaitToFinish(ctx, wait, FF, LL);
+    vfIdDestroy(1, &batch, FF, LL);
+  }
+
   stbi_image_free(image);
   image = NULL;
   fclose(image_file_fd);
