@@ -484,6 +484,7 @@ int main() {
           v2.x *= -1.f;
 
           // Draw
+
           ReiiVec4 * col1 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
           ReiiVec4 * col2 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
           ReiiVec4 * col3 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
