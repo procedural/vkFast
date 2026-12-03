@@ -67,7 +67,7 @@ int main() {
   vfGpuThreadCreate(ctx, 1, &gpu_thread, NULL, FF, LL);
 
   VfeReBARMallocShared vertexDataHandles = {0};
-  volatile ReiiVec4 * vertexData = (volatile ReiiVec4 *)vfeReBARMallocSharedFL(ctx, 245040 + 245040, &vertexDataHandles, FF, LL);
+  volatile ReiiVec4 * vertexData = (volatile ReiiVec4 *)vfeReBARMallocSharedFL(ctx, 245040 * 2, &vertexDataHandles, FF, LL);
 
   ReiiUniStack vertexDataStack = {0};
   vertexDataStack.arrayHandle         = vertexDataHandles.array.handle;
