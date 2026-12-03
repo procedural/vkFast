@@ -35,7 +35,6 @@ int main() {
   REDGPU_2_EXPECTFL(windowMonitorArea[2] == window_w);
   REDGPU_2_EXPECTFL(windowMonitorArea[3] == window_h);
 
-  const int doDoubleGammaCorrection = 0;
   // NOTE(Constantine): You can also define REDGPU_COMPILE_SWITCH_DEBUG to see extra errors.
   gpu_handle_context_t ctx = vfContextInit(1, NULL, FF, LL);
   vfWindowFullscreen(ctx, NULL, "[vkFast] REII Multisampling", window_w, window_h, 0, RED_PRESENT_VSYNC_MODE_ON, FF, LL);
