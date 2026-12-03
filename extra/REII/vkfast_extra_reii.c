@@ -965,6 +965,12 @@ GPU_API_PRE void GPU_API_POST reiiTextureDefineEx(gpu_handle_context_t context, 
     unsigned pickedMemoryTypeGpuVram = ReiiPickSpecificMemoryTypeGpuVram(vkfast->gpuInfo, image.memoryTypesSupported);
     REDGPU_2_EXPECTWG(pickedMemoryTypeGpuVram != -1 || !"reiiTextureDefineEx(): no VRAM memory types for image found.");
 
+    // Aligning textureMemory->bytesOffset here for the next image-to-memory set.
+    {
+      uint64_t alignedBytesOffset = bindingTexture->textureMemory->bytesOffset + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bindingTexture->textureMemory->bytesOffset, image.memoryBytesAlignment);
+      bindingTexture->textureMemory->bytesOffset = alignedBytesOffset;
+    }
+
     REDGPU_2_EXPECTWG((bindingTexture->textureMemory->bytesOffset + image.memoryBytesCount) <= bindingTexture->textureMemory->bytesCount);
 
     if (bindingTexture->textureMemory->texturesUseTheirOwnDedicatedMemory == 1) {
@@ -1006,7 +1012,6 @@ GPU_API_PRE void GPU_API_POST reiiTextureDefineEx(gpu_handle_context_t context, 
       );
       bindingTexture->textureMemory->bytesOffset += image.memoryBytesCount;
     } else {
-      // NOTE(Constantine): Assuming here images do not have any alignment or padding between them.
       RedMemoryImage memoryImage = {0};
       memoryImage.setTo1000157001  = 1000157001;
       memoryImage.setTo0           = 0;
