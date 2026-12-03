@@ -1,6 +1,16 @@
+#if 0
+set -x
+
+g++ $@ -shared -fPIC -fvisibility=hidden "../../extra/Dear ImGui 2016/imgui_megafile.cpp" -o libimgui.so
+gcc $@ main.c ../Common/font_droid_sans_mono.c ../../vkfast.c ../../extra/REII/vkfast_extra_reii.c /home/linuxbrew/RedGpuSDK/redgpu.c /home/linuxbrew/RedGpuSDK/redgpu_2.c /home/linuxbrew/RedGpuSDK/redgpu_32.c -I/home/linuxbrew/.linuxbrew/include/ -I/home/linuxbrew/.linuxbrew/Cellar/xorgproto/2025.1/include/ -I/var/home/linuxbrew/.linuxbrew/Cellar/libxcb/1.17.0/include/ /home/linuxbrew/.linuxbrew/Cellar/glfw/3.5.1/lib/libglfw3.a /home/linuxbrew/.linuxbrew/lib/libX11.so /home/linuxbrew/.linuxbrew/lib/libvulkan.so ./libimgui.so -lm
+
+exit
+#endif
+
 #include "../../vkfast_ex.h"
 #include "../../vkfast_ids.h"
 #include "../../extra/REII/vkfast_extra_reii.h"
+#include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
 #ifndef VKFAST_EXAMPLE_29_ENABLE_GLFW3_TO_SDL3
 #define VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
 #endif
@@ -58,51 +68,15 @@ int main() {
   void * window_handle = &windowData;
 #endif
 
-  gpu_internal_memory_allocation_sizes_t memory_allocation_sizes = {0};
-  memory_allocation_sizes.bytes_count_for_memory_storages_type_gpu_only         = (1024/*mb*/ * 1024 * 1024) - 64; // NOTE(Constantine)(Mar 20, 2026): '- 64' added for Intel iGPUs which can allocate not 1073741824, but 1073741820 max, lol.
-  memory_allocation_sizes.bytes_count_for_memory_storages_type_cpu_upload       = (512/*mb*/ * 1024 * 1024);
-  memory_allocation_sizes.bytes_count_for_memory_storages_type_cpu_readback     = (512/*mb*/ * 1024 * 1024);
-  memory_allocation_sizes.bytes_count_for_memory_present_pixels_type_cpu_upload = 0;
-  gpu_context_optional_parameters_t optional_parameters = {0};
-  optional_parameters.internal_memory_allocation_sizes = &memory_allocation_sizes;
-
   const int doDoubleGammaCorrection = 0;
   // NOTE(Constantine): You can also define REDGPU_COMPILE_SWITCH_DEBUG to see extra errors.
-  gpu_handle_context_t ctx = vfContextInit(1, &optional_parameters, FF, LL);
+  gpu_handle_context_t ctx = vfContextInit(1, NULL, FF, LL);
   vfWindowFullscreen(ctx, window_handle, "[vkFast] REII Present Stutter Catcher", window_w, window_h, 0, RED_PRESENT_VSYNC_MODE_ON, FF, LL);
 
   const unsigned array65536[2] = {65536, 65536};
 
   gpu_thread_t gpu_thread = NULL;
   vfGpuThreadCreate(ctx, 1, &gpu_thread, NULL, FF, LL);
-
-  gpu_storage_t storage_gpu_only     = {0};
-  gpu_storage_t storage_cpu_upload   = {0};
-  gpu_storage_t storage_cpu_readback = {0};
-  vfeBanzaiStoragesCreate(ctx, &storage_gpu_only, &storage_cpu_upload, &storage_cpu_readback, FF, LL);
-
-  uint64_t storage_gpu_only_mem_offset = 0;
-  uint64_t storage_cpu_upload_mem_offset = 0;
-  uint64_t storage_cpu_readback_mem_offset = 0;
-
-  gpu_extra_cpu_gpu_array mesh_vertex_array = OffsetAllocateCpuGpuArrayWithTale64BytesAlign(
-    64/*mb*/ * 1024 * 1024,
-    &storage_cpu_upload, &storage_cpu_upload_mem_offset,
-    &storage_gpu_only,   &storage_gpu_only_mem_offset,
-    FF, LL
-  );
-  gpu_extra_cpu_gpu_array instance_color_array = OffsetAllocateCpuGpuArrayWithTale64BytesAlign(
-    64/*mb*/ * 1024 * 1024,
-    &storage_cpu_upload, &storage_cpu_upload_mem_offset,
-    &storage_gpu_only,   &storage_gpu_only_mem_offset,
-    FF, LL
-  );
-  gpu_extra_cpu_gpu_array instance_position_array = OffsetAllocateCpuGpuArrayWithTale64BytesAlign(
-    64/*mb*/ * 1024 * 1024,
-    &storage_cpu_upload, &storage_cpu_upload_mem_offset,
-    &storage_gpu_only,   &storage_gpu_only_mem_offset,
-    FF, LL
-  );
 
   #include "mesh.vs.h"
   #include "mesh.fs.h"
@@ -165,7 +139,7 @@ int main() {
   mesh_state.compileInfo.state_multisample_count            = RED_MULTISAMPLE_COUNT_BITFLAG_4;
   mesh_state.compileInfo.output_depth_stencil_enable        = 1;
   mesh_state.compileInfo.output_depth_stencil_format        = RED_FORMAT_DEPTH_32_FLOAT;
-  mesh_state.compileInfo.output_color_format                = RED_FORMAT_RGBA_8_8_8_8_UINT_TO_FLOAT_0_1;
+  mesh_state.compileInfo.output_color_format                = RED_FORMAT_RGBA_8_8_8_8_UINT_TO_FLOAT_0_1_GAMMA_CORRECTED;
 
   RedStructDeclarationMember slots[3] = {0};
   slots[0].slot            = 0;
@@ -206,7 +180,7 @@ int main() {
   reiiCreateTextureFromTextureMemory(ctx, &outputTexMemory, REII_TEXTURE_BINDING_2D, &houtputtex);
   reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0);
   reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputtex, 1);
-  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
 
   ReiiHandleTextureMemory outputMSTexMemory = {0};
   reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_OUTPUT_COLOR_MSAA, (288/*mb*/ * 1024 * 1024), &outputMSTexMemory);
@@ -216,95 +190,93 @@ int main() {
   reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputmstex, RED_MULTISAMPLE_COUNT_BITFLAG_4);
   reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0);
   reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 1);
-  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
 
   float mesh_vertices[] = {
     #include "../../extra/3D Mesh Suzanne Head/3d_mesh_vertices_suzanne_head.h"
   };
 
-  ReiiHandleUnorderedArray hmesh = {0};
-  ReiiHandleUnorderedArray * mesh = &hmesh;
-  mesh->position = mesh_vertex_array;
-  reiiCreateUnorderedArray(ctx, mesh);
-  reiiUnorderedArraySet(ctx, mesh);
-  for (int i = 0, mesh_vertices_count = countof(mesh_vertices) / 3; i < mesh_vertices_count; i += 1) {
-    reiiUnorderedArrayPosition(ctx, mesh, mesh_vertices[i * 3 + 0], mesh_vertices[i * 3 + 1], mesh_vertices[i * 3 + 2], 1);
+  const int mesh_vertices_count = countof(mesh_vertices) / 3;
+
+  VfeReBARMallocShared meshVertexPositionsHandles = {0};
+  volatile ReiiVec4 * mesh_vertex_positions = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, sizeof(ReiiVec4) * mesh_vertices_count, &meshVertexPositionsHandles);
+  for (int i = 0; i < mesh_vertices_count; i += 1) {
+    mesh_vertex_positions[i].x = mesh_vertices[i * 3 + 0];
+    mesh_vertex_positions[i].y = mesh_vertices[i * 3 + 1];
+    mesh_vertex_positions[i].z = mesh_vertices[i * 3 + 2];
+    mesh_vertex_positions[i].w = 1;
   }
-  reiiUnorderedArrayEnd(ctx, mesh, 1, &gpu_thread, array65536);
 
   const int instanceCountX = 15;
   const int instanceCountY = 15;
   const int instanceCountZ = 15;
+  const int instance_count = instanceCountX * instanceCountY * instanceCountZ;
   RandomInit();
 
-  ReiiHandleUnorderedArray hinstanceColors = {0};
-  ReiiHandleUnorderedArray * instanceColors = &hinstanceColors;
-  instanceColors->texcoord[0] = instance_color_array;
-  reiiCreateUnorderedArray(ctx, instanceColors);
-  reiiUnorderedArraySet(ctx, instanceColors);
-  for (int k = 0; k < instanceCountZ; k += 1) {
-    for (int j = 0; j < instanceCountY; j += 1) {
-      for (int i = 0; i < instanceCountX; i += 1) {
-        reiiUnorderedArrayTexcoord(ctx, instanceColors, 0, RandomRange(0.15f, 0.45f), RandomRange(0.15f, 0.45f), RandomRange(0.25f, 1.f), 1);
-      }
-    }
-  }
-  reiiUnorderedArrayEnd(ctx, instanceColors, 1, &gpu_thread, array65536);
+  VfeReBARMallocShared instanceColorsHandles = {0};
+  volatile ReiiVec4 * instance_colors = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, sizeof(ReiiVec4) * instance_count, &instanceColorsHandles);
+  VfeReBARMallocShared instancePositionsHandles = {0};
+  volatile ReiiVec4 * instance_positions = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, sizeof(ReiiVec4) * instance_count, &instancePositionsHandles);
 
-  ReiiHandleUnorderedArray hinstancePositions = {0};
-  ReiiHandleUnorderedArray * instancePositions = &hinstancePositions;
-  instancePositions->texcoord[0] = instance_position_array;
-  reiiCreateUnorderedArray(ctx, instancePositions);
-  reiiUnorderedArraySet(ctx, instancePositions);
+  int instance_index = 0;
   for (int k = 0; k < instanceCountZ; k += 1) {
     for (int j = 0; j < instanceCountY; j += 1) {
       for (int i = 0; i < instanceCountX; i += 1) {
-        reiiUnorderedArrayTexcoord(ctx, instancePositions, 0, i * 3.f, j * 3.f, k * 3.f, RandomRange(0.05f, 0.45f));
+        instance_colors[instance_index].x = RandomRange(0.15f, 0.45f);
+        instance_colors[instance_index].y = RandomRange(0.15f, 0.45f);
+        instance_colors[instance_index].z = RandomRange(0.25f, 1.f);
+        instance_colors[instance_index].w = 1;
+
+        instance_positions[instance_index].x = i * 3.f;
+        instance_positions[instance_index].y = j * 3.f;
+        instance_positions[instance_index].z = k * 3.f;
+        instance_positions[instance_index].w = RandomRange(0.05f, 0.45f);
+
+        instance_index += 1;
       }
     }
   }
-  reiiUnorderedArrayEnd(ctx, instancePositions, 1, &gpu_thread, array65536);
 
   // Dear ImGui 2016
-  ReiiHandleTextureMemory imgui_fontAtlasMemory = {0};
-  reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_GENERAL, (64/*mb*/ * 1024 * 1024), &imgui_fontAtlasMemory);
+  ReiiHandleTextureMemory imgui_fontAtlasTextureMemory = {0};
+  reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_GENERAL, 32/*mb*/ * 1024 * 1024, &imgui_fontAtlasTextureMemory);
 
-  ReiiCpuScratchBuffer imgui_fontAtlas_upload_scratch_buffer = OffsetAllocateCpuScratchBuffer(
-    128/*mb*/ * 1024 * 1024,
-    &storage_cpu_upload, &storage_cpu_upload_mem_offset,
-    FF, LL
-  );
+  VfeReBARMallocShared imgui_fontAtlasUploadScratchHandles = {0};
+  void * imgui_fontAtlasUploadScratchPtr = vfeReBARMallocShared(ctx, 32/*mb*/ * 1024 * 1024, &imgui_fontAtlasUploadScratchHandles);
 
-  gpu_extra_cpu_gpu_array imgui_dynamicMeshPosition = OffsetAllocateCpuGpuArrayWithTale64BytesAlign(
-    32/*mb*/ * 1024 * 1024,
-    &storage_cpu_upload, &storage_cpu_upload_mem_offset,
-    &storage_gpu_only,   &storage_gpu_only_mem_offset,
-    FF, LL
-  );
+  VfeReBARMallocShared imgui_dynamicMeshPositionHandles = {0};
+  volatile ReiiVec4 * imgui_dynamicMeshPositionPtr = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 32/*mb*/ * 1024 * 1024, &imgui_dynamicMeshPositionHandles);
+  CtUniStack imgui_dynamicMeshPositionStack = {0};
+  imgui_dynamicMeshPositionStack.base          = (void *)imgui_dynamicMeshPositionPtr;
+  imgui_dynamicMeshPositionStack.bytesCountMax = imgui_dynamicMeshPositionHandles.bytesCount;
 
-  gpu_extra_cpu_gpu_array imgui_dynamicMeshColor = OffsetAllocateCpuGpuArrayWithTale64BytesAlign(
-    32/*mb*/ * 1024 * 1024,
-    &storage_cpu_upload, &storage_cpu_upload_mem_offset,
-    &storage_gpu_only,   &storage_gpu_only_mem_offset,
-    FF, LL
-  );
+  VfeReBARMallocShared imgui_dynamicMeshColorHandles = {0};
+  volatile ReiiVec4 * imgui_dynamicMeshColorPtr = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 32/*mb*/ * 1024 * 1024, &imgui_dynamicMeshColorHandles);
+  CtUniStack imgui_dynamicMeshColorStack = {0};
+  imgui_dynamicMeshColorStack.base          = (void *)imgui_dynamicMeshColorPtr;
+  imgui_dynamicMeshColorStack.bytesCountMax = imgui_dynamicMeshColorHandles.bytesCount;
 
   Red2Output imgui_mutableOutputsArray[100] = {0}; // NOTE(Constantine): Maybe need more?
-  imguiInit(
-    window, // GLFWwindow * window
-    ctx, // gpu_handle_context_t context
-    imgui_fontAtlasMemory, // ReiiHandleTextureMemory fontAtlasMemory
-    imgui_fontAtlas_upload_scratch_buffer, // ReiiCpuScratchBuffer fontAtlasScratchBuffer
-    100, // uint64_t maxNewBindingsSetsCount
-    imgui_dynamicMeshPosition, // gpu_extra_cpu_gpu_array dynamicMeshPosition
-    imgui_dynamicMeshColor, // gpu_extra_cpu_gpu_array dynamicMeshColor
-    100, // uint64_t mutableOutputsArrayMaxCapacity
-    imgui_mutableOutputsArray, // Red2Output * mutableOutputsArray
-    outputtex, // ReiiHandleTexture * outputTexture
-    &gpu_thread, // gpu_thread_t * gpuThread
-    0, // unsigned optionalQueueFamilyIndex
-    NULL // RedHandleQueue optionalQueue
+  np(imguiInit,
+    window, window,
+    context, ctx,
+    fontAtlasTextureMemory, imgui_fontAtlasTextureMemory,
+    fontAtlasScratchBufferStorageRaw, imgui_fontAtlasUploadScratchHandles.storageRaw,
+    fontAtlasScratchBufferPtr, imgui_fontAtlasUploadScratchPtr,
+    fontAtlasScratchBufferPtrMaxBytesCount, imgui_fontAtlasUploadScratchHandles.bytesCount,
+    maxNewBindingsSetsCount, 100,
+    dynamicMeshPositionStorageRaw, imgui_dynamicMeshPositionHandles.storageRaw,
+    dynamicMeshPositionStack, imgui_dynamicMeshPositionStack,
+    dynamicMeshColorStorageRaw, imgui_dynamicMeshColorHandles.storageRaw,
+    dynamicMeshColorStack, imgui_dynamicMeshColorStack,
+    mutableOutputsArrayMaxCapacity, 100,
+    mutableOutputsArray, imgui_mutableOutputsArray,
+    outputTexture, outputtex,
+    gpuThread, &gpu_thread,
+    optionalQueueFamilyIndex, 0,
+    optionalQueue, NULL
   );
+  imguiThemeGammaCorrectColors();
 
   ImguiIO    * io    = (ImguiIO *)igGetIO();
   ImguiStyle * style = (ImguiStyle *)igGetStyle();
@@ -331,9 +303,6 @@ int main() {
   Red2Output mutable_outputs_array[3]  = {0};
   list->mutable_outputs_array.items    = mutable_outputs_array;
   list->mutable_outputs_array.capacity = countof(mutable_outputs_array);
-  list->dynamic_mesh_position          = mesh_vertex_array;
-
-  ReiiGammaCorrectColorTextureToTheInversePowerOf2StaticState gammaCorrectionStaticState = {0};
 
   ReiiVec4   camera_pos  = {0, 0, 0};
   ReiiVec4   camera_quat = {0, 0, 0, 1};
@@ -478,13 +447,13 @@ int main() {
         reiiCreateTextureFromTextureMemory(ctx, &outputTexMemory, REII_TEXTURE_BINDING_2D, &houtputtex);
         reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0);
         reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputtex, 1);
-        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
 
         reiiCreateTextureFromTextureMemory(ctx, &outputMSTexMemory, REII_TEXTURE_BINDING_2D, &houtputmstex);
         reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputmstex, RED_MULTISAMPLE_COUNT_BITFLAG_4);
         reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0);
         reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 1);
-        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
       }
 
       previous_window_w = window_w;
@@ -711,17 +680,22 @@ int main() {
     reiiCommandListReset(ctx, list);
     reiiCommandSetViewportEx(ctx, list, 0, 0, window_w, window_h, 0, 1);
     reiiCommandSetScissor(ctx, list, 0, 0, window_w, window_h);
-    reiiCommandClearTexture(ctx, list, outputdstex, outputmstex, outputmstex->texture, REII_CLEAR_DEPTH_BIT | REII_CLEAR_COLOR_BIT, 0.f, 0, 0.f,0.f,0.05f,1.f);
+    ReiiVec4 clearC = (ReiiVec4){0.f, 0.f, 0.25f, 1.f};
+    clearC.r *= clearC.r;
+    clearC.g *= clearC.g;
+    clearC.b *= clearC.b;
+    //clearC.a *= clearC.a; // Do not gamma correct alpha
+    reiiCommandClearTexture(ctx, list, outputdstex, outputmstex, outputmstex->texture, REII_CLEAR_DEPTH_BIT | REII_CLEAR_COLOR_BIT, 0.f, 0, clearC.b, clearC.g, clearC.r, clearC.a);
     reiiCommandMeshSetState(ctx, list, &mesh_state, NULL);
     reiiCommandBindNewBindingsSet(ctx, list, countof(slots), slots);
-    reiiCommandBindStorageRaw(ctx, list, 0, 1, &mesh->position.gpu);
-    reiiCommandBindStorageRaw(ctx, list, 1, 1, &instanceColors->texcoord[0].gpu);
-    reiiCommandBindStorageRaw(ctx, list, 2, 1, &instancePositions->texcoord[0].gpu);
+    reiiCommandBindStorageRaw(ctx, list, 0, 1, &meshVertexPositionsHandles.storageRaw);
+    reiiCommandBindStorageRaw(ctx, list, 1, 1, &instanceColorsHandles.storageRaw);
+    reiiCommandBindStorageRaw(ctx, list, 2, 1, &instancePositionsHandles.storageRaw);
     reiiCommandBindNewBindingsEnd(ctx, list);
     reiiCommandBindVariablesCopy(ctx, list, 0 * sizeof(ReiiVec4), 1 * sizeof(ReiiVec4), &camera_pos);
     reiiCommandBindVariablesCopy(ctx, list, 1 * sizeof(ReiiVec4), 1 * sizeof(ReiiVec4), &camera_quat);
     reiiCommandRenderTargetSet(ctx, list, outputdstex, outputmstex, outputmstex->texture);
-    reiiCommandUnorderedArrayDrawInstanced(ctx, list, mesh, instanceCountX * instanceCountY * instanceCountZ);
+    reiiCommandMeshLaunchThreads(ctx, list, 0, mesh_vertices_count, 0, instance_count);
     reiiCommandRenderTargetEnd(ctx, list);
     reiiCommandResolveMsaaColorTexture(ctx, list, outputmstex, outputtex);
     vfBatchEnd(ctx, batch, FF, LL);
@@ -732,16 +706,6 @@ int main() {
     }
 
     igRender();
-
-    batch = vfBatchBegin(ctx, batch, &bindings_info, NULL, FF, LL);
-    list->batch_id = batch;
-    reiiCommandGammaCorrectColorTextureToTheInversePowerOf2(ctx, list, outputtex, doDoubleGammaCorrection, 1, &gammaCorrectionStaticState);
-    vfBatchEnd(ctx, batch, FF, LL);
-    {
-      RedHandleCalls batchRaw = vfBatchGetRawHandle(ctx, batch, FF, LL);
-      uint64_t wait = vfAsyncBatchExecuteRaw(ctx, 1, &batchRaw, 1, &gpu_thread, array65536, FF, LL);
-      vfAsyncWaitToFinish(ctx, wait, FF, LL);
-    }
 
     gpu_thread_t gpu_threads[2] = {gpu_thread, 0};
     vfAsyncDrawImageRaw(ctx, outputtex->image.handle, NULL, 2, gpu_threads, array65536, FF, LL);
@@ -834,10 +798,8 @@ int main() {
   vfGpuThreadDestroy(ctx, gpu_thread);
 
   imguiDeinit();
-  reiiDestroyEx(ctx, GPU_EXTRA_REII_DESTROY_TYPE_TEXTURE_MEMORY, &imgui_fontAtlasMemory);
+  reiiDestroyEx(ctx, GPU_EXTRA_REII_DESTROY_TYPE_TEXTURE_MEMORY, &imgui_fontAtlasTextureMemory);
 
-  vfIdDestroy(1, &gammaCorrectionStaticState.programPipeline, FF, LL);
-  vfIdDestroy(1, &gammaCorrectionStaticState.programCompute, FF, LL);
   reiiDestroyEx(ctx, GPU_EXTRA_REII_DESTROY_TYPE_COMMAND_LIST, list);
   reiiDestroyEx(ctx, GPU_EXTRA_REII_DESTROY_TYPE_TEXTURE, outputmstex);
   reiiDestroyEx(ctx, GPU_EXTRA_REII_DESTROY_TYPE_TEXTURE, outputtex);
@@ -848,11 +810,14 @@ int main() {
   reiiDestroyEx(ctx, GPU_EXTRA_REII_DESTROY_TYPE_MESH_STATE, &mesh_state);
   uint64_t ids[] = {
     batch,
-    storage_gpu_only.id,
-    storage_cpu_upload.id,
-    storage_cpu_readback.id,
   };
   vfIdDestroy(countof(ids), ids, FF, LL);
+  vfeReBARFreeShared(ctx, &meshVertexPositionsHandles);
+  vfeReBARFreeShared(ctx, &instanceColorsHandles);
+  vfeReBARFreeShared(ctx, &instancePositionsHandles);
+  vfeReBARFreeShared(ctx, &imgui_fontAtlasUploadScratchHandles);
+  vfeReBARFreeShared(ctx, &imgui_dynamicMeshPositionHandles);
+  vfeReBARFreeShared(ctx, &imgui_dynamicMeshColorHandles);
   vfContextDeinit(ctx, FF, LL);
   #ifdef VKFAST_EXTRA_INCLUDED_GLFW3_TO_SDL3
   glfwTerminateWindow(window);
