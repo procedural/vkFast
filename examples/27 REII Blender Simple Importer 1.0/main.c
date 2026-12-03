@@ -59,10 +59,19 @@ int main() {
   gpu_thread_t gpu_thread = NULL;
   vfGpuThreadCreate(ctx, 1, &gpu_thread, NULL, FF, LL);
 
-  VfeReBARMallocShared posHandles = {0};
-  volatile ReiiVec4 * pos_array = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 64/*mb*/ * 1024 * 1024, &posHandles);
-  VfeReBARMallocShared colHandles = {0};
-  volatile ReiiVec4 * col_array = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 64/*mb*/ * 1024 * 1024, &colHandles);
+  VfeReBARMallocShared vertexDataHandles = {0};
+  volatile ReiiVec4 * vertexData = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 64/*mb*/ * 1024 * 1024, &vertexDataHandles);
+
+  ReiiUniStack vertexDataStack = {0};
+  vertexDataStack.arrayHandle         = vertexDataHandles.array.handle;
+  vertexDataStack.arrayPointer        = (void *)vertexData;
+  vertexDataStack.stack.base          = (void *)vertexData;
+  vertexDataStack.stack.bytesCountMax = vertexDataHandles.bytesCount;
+
+  ReiiUniStack pos_stack = {0};
+  ReiiUniStack col_stack = {0};
+  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, 32/*mb*/ * 1024 * 1024, &pos_stack, FF, LL);
+  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, 32/*mb*/ * 1024 * 1024, &col_stack, FF, LL);
 
   #include "mesh.vs.h"
   #include "mesh.fs.h"
@@ -221,20 +230,6 @@ int main() {
   list->mutable_outputs_array.items    = mutable_outputs_array;
   list->mutable_outputs_array.capacity = countof(mutable_outputs_array);
 
-  #define reiiCommandMeshColor(ctx_, list_, r_, g_, b_, a_) do { \
-    col_array[mesh_vertex_index].x = (r_); \
-    col_array[mesh_vertex_index].y = (g_); \
-    col_array[mesh_vertex_index].z = (b_); \
-    col_array[mesh_vertex_index].w = (a_); \
-  } while (0)
-  #define reiiCommandMeshPosition(ctx_, list_, x_, y_, z_, w_) do { \
-    pos_array[mesh_vertex_index].x = (x_); \
-    pos_array[mesh_vertex_index].y = (y_); \
-    pos_array[mesh_vertex_index].z = (z_); \
-    pos_array[mesh_vertex_index].w = (w_); \
-    mesh_vertex_index += 1; \
-  } while (0)
-
   ReiiVec4   camera_pos  = {0, 0, -2.f};
   ReiiVec4   camera_quat = {0, 0, 0, 1};
   ReiiBool32 camera_is_enabled = 1;
@@ -391,31 +386,38 @@ int main() {
     reiiCommandClearTexture(ctx, list, outputdstex, outputmstex, outputmstex->texture, REII_CLEAR_DEPTH_BIT | REII_CLEAR_COLOR_BIT, 0.f, 0, clearC.b, clearC.g, clearC.r, clearC.a);
     reiiCommandMeshSetState(ctx, list, &mesh_state, NULL);
     reiiCommandBindNewBindingsSet(ctx, list, countof(slots), slots);
-    reiiCommandBindStorageRaw(ctx, list, 0, 1, &posHandles.storageRaw);
-    reiiCommandBindStorageRaw(ctx, list, 1, 1, &colHandles.storageRaw);
+    reiiCommandBindStorageRaw(ctx, list, 0, 1, &pos_stack.storageRaw);
+    reiiCommandBindStorageRaw(ctx, list, 1, 1, &col_stack.storageRaw);
     reiiCommandBindNewBindingsEnd(ctx, list);
     reiiCommandBindVariablesCopy(ctx, list, 0 * sizeof(ReiiVec4), 1 * sizeof(ReiiVec4), &camera_pos);
     reiiCommandBindVariablesCopy(ctx, list, 1 * sizeof(ReiiVec4), 1 * sizeof(ReiiVec4), &camera_quat);
-    int mesh_vertex_index = 0;
     // Draw colored triangle
     {
-      reiiCommandMeshColor(ctx, list, 1, 0, 0, 1);
-      reiiCommandMeshPosition(ctx, list, 1,1,0, 1);
-      reiiCommandMeshColor(ctx, list, 0, 1, 0, 1);
-      reiiCommandMeshPosition(ctx, list, 0,2,0, 1);
-      reiiCommandMeshColor(ctx, list, 0, 0, 1, 1);
-      reiiCommandMeshPosition(ctx, list, 0,1,1, 1);
+      ReiiVec4 * col1 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
+      ReiiVec4 * col2 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
+      ReiiVec4 * col3 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
+      ReiiVec4 * pos1 = ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
+      ReiiVec4 * pos2 = ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
+      ReiiVec4 * pos3 = ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
+
+      col1[0] = (ReiiVec4){1, 0, 0, 1};
+      pos1[0] = (ReiiVec4){1, 1, 0, 1};
+      col2[0] = (ReiiVec4){0, 1, 0, 1};
+      pos2[0] = (ReiiVec4){0, 2, 0, 1};
+      col3[0] = (ReiiVec4){0, 0, 1, 1};
+      pos3[0] = (ReiiVec4){0, 1, 1, 1};
     }
     // Draw suzanne head
     for (int i = 0, suzanne_head_vertices_count = countof(suzanne_head_vertices) / 3; i < suzanne_head_vertices_count; i += 1) {
+      ReiiVec4 * col = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
+      ReiiVec4 * pos = ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
+
       float scale = 0.5f;
-      reiiCommandMeshColor(ctx, list, i * 0.00025f, 0, 0.1f, 1);
-      reiiCommandMeshPosition(ctx, list,
-        suzanne_head_vertices[i * 3 + 0] * scale,
-        suzanne_head_vertices[i * 3 + 1] * scale,
-        suzanne_head_vertices[i * 3 + 2] * scale,
-        1
-      );
+      col[0] = (ReiiVec4){i * 0.00025f, 0, 0.1f, 1};
+      pos->x = suzanne_head_vertices[i * 3 + 0] * scale;
+      pos->y = suzanne_head_vertices[i * 3 + 1] * scale;
+      pos->z = suzanne_head_vertices[i * 3 + 2] * scale;
+      pos->w = 1;
     }
     // Draw Blender scene
     {
@@ -471,22 +473,32 @@ int main() {
           v2.x *= -1.f;
 
           // Draw
+          ReiiVec4 * col1 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
+          ReiiVec4 * col2 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
+          ReiiVec4 * col3 = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
+          ReiiVec4 * pos1 = ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
+          ReiiVec4 * pos2 = ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
+          ReiiVec4 * pos3 = ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
 
-          reiiCommandMeshColor(ctx, list, v0i * 0.00075f, 0, 0.1f, 1);
-          reiiCommandMeshPosition(ctx, list, v0.x, v0.y, v0.z, 1);
-          reiiCommandMeshColor(ctx, list, v1i * 0.00075f, 0, 0.1f, 1);
-          reiiCommandMeshPosition(ctx, list, v1.x, v1.y, v1.z, 1);
-          reiiCommandMeshColor(ctx, list, v2i * 0.00075f, 0, 0.1f, 1);
-          reiiCommandMeshPosition(ctx, list, v2.x, v2.y, v2.z, 1);
+          col1[0] = (ReiiVec4){v0i * 0.00075f, 0, 0.1f, 1};
+          pos1[0] = (ReiiVec4){v0.x, v0.y, v0.z, 1};
+
+          col2[0] = (ReiiVec4){v1i * 0.00075f, 0, 0.1f, 1};
+          pos2[0] = (ReiiVec4){v1.x, v1.y, v1.z, 1};
+
+          col3[0] = (ReiiVec4){v2i * 0.00075f, 0, 0.1f, 1};
+          pos3[0] = (ReiiVec4){v2.x, v2.y, v2.z, 1};
         }
       }
     }
     reiiCommandRenderTargetSet(ctx, list, outputdstex, outputmstex, outputmstex->texture);
-    reiiCommandMeshLaunchThreads(ctx, list, 0, mesh_vertex_index, 0, 1);
+    reiiCommandMeshLaunchThreads(ctx, list, 0, pos_stack.stack.bytesCountTaken / sizeof(ReiiVec4), 0, 1);
     reiiCommandRenderTargetEnd(ctx, list);
     reiiCommandResolveMsaaColorTexture(ctx, list, outputmstex, outputtex);
     vfBatchBarrierMemory(ctx, batch, FF, LL);
     vfBatchEnd(ctx, batch, FF, LL);
+    ctUniStackResetFL(&pos_stack.stack, FF, LL);
+    ctUniStackResetFL(&col_stack.stack, FF, LL);
 
     RedHandleCalls batchRaw = vfBatchGetRawHandle(ctx, batch, FF, LL);
     uint64_t wait = vfAsyncBatchExecuteRaw(ctx, 1, &batchRaw, 1, &gpu_thread, array65536, FF, LL);
@@ -515,8 +527,7 @@ int main() {
     batch,
   };
   vfIdDestroy(countof(ids), ids, FF, LL);
-  vfeReBARFreeShared(ctx, &posHandles);
-  vfeReBARFreeShared(ctx, &colHandles);
+  vfeReBARFreeShared(ctx, &vertexDataHandles);
   vfContextDeinit(ctx, FF, LL);
   glfwTerminate();
 }
