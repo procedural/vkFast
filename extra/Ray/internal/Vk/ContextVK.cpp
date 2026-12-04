@@ -404,11 +404,14 @@ bool Ray::Vk::Context::InitVkInstance(const Api &api, VkInstance &instance, cons
         desired_extensions.push_back(VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME);
     }
 
-    #ifdef _WIN32
+    #if defined(_WIN32)
     desired_extensions.push_back("VK_KHR_surface");
     desired_extensions.push_back("VK_KHR_win32_surface");
+    #elif defined(__linux__) && !defined(__ANDROID__)
+    desired_extensions.push_back("VK_KHR_surface");
+    desired_extensions.push_back("VK_KHR_xlib_surface"); // NOTE(Constantine)(Dec 4, 2026): Can also likely push back the "VK_KHR_xcb_surface" one?
     #else
-    #error TODO(Constantine): Other OS's.
+    #error TODO(Constantine): Other OS-s.
     #endif
 
     const uint32_t number_required_extensions = 0;
