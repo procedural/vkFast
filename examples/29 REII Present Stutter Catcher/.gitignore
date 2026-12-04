@@ -8,5 +8,5 @@ glfw3.dll
 *.so
 imgui.dll
 imgui.ini
-build-*
+build-*/
 libwinpthread-1.dll
