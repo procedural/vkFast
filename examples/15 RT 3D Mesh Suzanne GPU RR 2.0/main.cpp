@@ -1,5 +1,6 @@
 #if 0
 set -x
+rm *.o
 
 gcc -c $@ -march=native ../../vkfast.c /home/linuxbrew/RedGpuSDK/redgpu.c /home/linuxbrew/RedGpuSDK/redgpu_2.c /home/linuxbrew/RedGpuSDK/redgpu_32.c
 g++ -c $@ -march=native -DRR_STATIC_LIBRARY -I"../../extra/Modified Vulkan/include/" ../../extra/Modified\ RadeonRays\ 2.0/*.cpp

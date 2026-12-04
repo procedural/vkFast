@@ -1,5 +1,6 @@
 #if 0
 set -x
+rm *.o
 
 if [[ "$ARC_GLFW3" == "" ]] && [[ "$ARC_SDL3" == "" ]]; then
   ARC_GLFW3='1'
