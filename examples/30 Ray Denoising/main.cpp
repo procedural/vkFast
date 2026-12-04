@@ -1,4 +1,14 @@
+#if 0
+set -x
+rm *.o
+
+echo CMake-only, skipping.
+
+exit
+#endif
+
 #include "../../vkfast.h"
+#include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
 #define VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
 #define VKFAST_EXAMPLES_COMMON_DO_NOT_LINK_GLFW3
 #include "../Common/vkfast_examples_common.h"
@@ -392,7 +402,8 @@ int main() {
     vfWindowGetSize(ctx, &window_w, &window_h);
 
     // To free
-    unsigned char * pixels = (unsigned char *)red32MemoryCalloc(4 * window_h * window_w);
+    VfeReBARMallocShared pixelsHandles = {0};
+    unsigned char * pixels = (unsigned char *)vfeReBARMallocShared(ctx, 4 * window_h * window_w, &pixelsHandles);
     REDGPU_2_EXPECTFL(pixels != NULL);
 
     cam_desc.type = Ray::eCamType::Persp;
@@ -452,9 +463,9 @@ int main() {
     #undef float_to_byte
 
     gpu_thread_t gpu_threads[2] = {gpu_thread, 0};
-    vfDrawPixels(ctx, pixels, NULL, 2, gpu_threads, array65536, FF, LL);
+    vfAsyncDrawPixelsRaw(ctx, &pixelsHandles.storageRaw, NULL, 2, gpu_threads, array65536, FF, LL);
 
-    red32MemoryFree(pixels);
+    vfeReBARFreeShared(ctx, &pixelsHandles);
     pixels = NULL;
 
     mouse_x_prev = mouse_x;
