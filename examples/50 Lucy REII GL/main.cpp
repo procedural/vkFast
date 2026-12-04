@@ -1,7 +1,11 @@
 #if 0
-gcc -shared -fPIC -o bypass_free.so bypass_free.c -ldl
-gcc -c ../../extra/REII\ Backport/reii.c
-g++ -O2 -march=native main.cpp *.o /home/linuxbrew/.linuxbrew/Cellar/glfw/3.5.1/lib/libglfw3.a /home/linuxbrew/.linuxbrew/lib/libX11.so -lm
+set -x
+rm *.o
+
+gcc $@ -shared -fPIC -o bypass_free.so bypass_free.c -ldl
+gcc -c $@ ../../extra/vkFast Extensions/REII\ Backport/reii.c
+g++ $@ -O2 -march=native main.cpp *.o /home/linuxbrew/.linuxbrew/Cellar/glfw/3.5.1/lib/libglfw3.a /home/linuxbrew/.linuxbrew/lib/libX11.so -lm
+
 exit
 #endif
 // DRI_PRIME=0 XDG_SESSION_TYPE=x11 LD_PRELOAD=./bypass_free.so ./a.out
@@ -15,7 +19,7 @@ exit
 
 #include <math.h>
 
-#include "../../extra/REII Backport/reii.h"
+#include "../../extra/vkFast Extensions/REII Backport/reii.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "../../extra/REDGPU RTE/examples/Common/tiny_obj_loader.h"

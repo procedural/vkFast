@@ -7,7 +7,7 @@ add_executable(${PROJECT_NAME}
   /home/linuxbrew/RedGpuSDK/redgpu.c
   /home/linuxbrew/RedGpuSDK/redgpu_2.c
   /home/linuxbrew/RedGpuSDK/redgpu_32.c
-  ${CMAKE_SOURCE_DIR}/../../../extra/REII/vkfast_extra_reii.c
+  ${CMAKE_SOURCE_DIR}/../"../../extra/vkFast Extensions/REII/vkfast_ext_reii.c"
   ${CMAKE_SOURCE_DIR}/../../Common/font_droid_sans_mono.c
 )
 include_directories(

@@ -9,7 +9,7 @@ index 0cdc9f0..fdc8295 100644
 +#include "C:/Users/Constantine/Desktop/vkfast/vkfast_ex.h"
 +#include "C:/Users/Constantine/Desktop/vkfast/vkfast_ids.h"
 +#include "C:/Users/Constantine/Desktop/vkfast/extra/Banzai/vkfast_extra_banzai_pointer.h"
-+#include "C:/Users/Constantine/Desktop/vkfast/extra/REII/vkfast_extra_reii.h"
++#include "C:/Users/Constantine/Desktop/vkfast/extra/vkFast Extensions/REII/vkfast_ext_reii.h"
 +#define VKFAST_EXAMPLES_COMMON_DO_NOT_LINK_GLFW3
 +#define VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
 +#define VKFAST_EXAMPLES_COMMON_INCLUDE_EXTRA_BANZAI

@@ -1,14 +1,17 @@
 #if 0
 set -x
-gcc -c $@ -march=native ../../vkfast.c ../../extra/REII/vkfast_extra_reii.c /home/linuxbrew/RedGpuSDK/redgpu.c /home/linuxbrew/RedGpuSDK/redgpu_2.c /home/linuxbrew/RedGpuSDK/redgpu_32.c -I/home/linuxbrew/.linuxbrew/include/ -I/home/linuxbrew/.linuxbrew/Cellar/xorgproto/2025.1/include/ -I/var/home/linuxbrew/.linuxbrew/Cellar/libxcb/1.17.0/include/
+rm *.o
+
+gcc -c $@ -march=native ../../vkfast.c "../../extra/vkFast Extensions/REII/vkfast_ext_reii.c" /home/linuxbrew/RedGpuSDK/redgpu.c /home/linuxbrew/RedGpuSDK/redgpu_2.c /home/linuxbrew/RedGpuSDK/redgpu_32.c -I/home/linuxbrew/.linuxbrew/include/ -I/home/linuxbrew/.linuxbrew/Cellar/xorgproto/2025.1/include/ -I/var/home/linuxbrew/.linuxbrew/Cellar/libxcb/1.17.0/include/
 g++ $@ -march=native main.cpp *.o -I"../../extra/Embree 1.1.0/include/" -I"../../extra/Embree 1.1.0/include/renderer/" /home/linuxbrew/.linuxbrew/Cellar/glfw/3.5.1/lib/libglfw3.a /home/linuxbrew/.linuxbrew/lib/libX11.so /home/linuxbrew/.linuxbrew/lib/libvulkan.so -lm "../../extra/Embree 1.1.0/embree/build/librenderer.a" "../../extra/Embree 1.1.0/embree/build/librtcore.a" "../../extra/Embree 1.1.0/embree/build/libsys.a" "../../extra/Embree 1.1.0/embree/build/libimage.a"
+
 exit
 #endif
 
 #define M_PI 3.14159265358979323846
 
 #include "../../vkfast.h"
-#include "../../extra/REII/vkfast_extra_reii.h"
+#include "../../extra/vkFast Extensions/REII/vkfast_ext_reii.h"
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
 #define VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
 #include "../Common/vkfast_examples_common.h"

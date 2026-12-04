@@ -1,7 +1,7 @@
 #define _USE_MATH_DEFINES // For M_PI
 
 #include "../../vkfast.h"
-#include "../../extra/REII/vkfast_extra_reii.h"
+#include "../../extra/vkFast Extensions/REII/vkfast_ext_reii.h"
 #define VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
 #include "../Common/vkfast_examples_common.h"
 

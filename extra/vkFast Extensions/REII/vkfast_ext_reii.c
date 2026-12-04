@@ -1,5 +1,5 @@
-#include "../../vkfast_ex.h"
-#include "../../vkfast_ids.h"
+#include "../../../vkfast_ex.h"
+#include "../../../vkfast_ids.h"
 
 #undef GPU_API_PRE
 #undef GPU_API_POST
@@ -14,7 +14,7 @@
   #error Unsupported OS for now
 #endif
 
-#include "vkfast_extra_reii.h"
+#include "vkfast_ext_reii.h"
 
 #include <stdio.h> // For _popen, _pclose
 #include <math.h>  // For log2
