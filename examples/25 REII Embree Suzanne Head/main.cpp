@@ -1,7 +1,7 @@
 #if 0
 set -x
 gcc -c $@ -march=native ../../vkfast.c ../../extra/REII/vkfast_extra_reii.c /home/linuxbrew/RedGpuSDK/redgpu.c /home/linuxbrew/RedGpuSDK/redgpu_2.c /home/linuxbrew/RedGpuSDK/redgpu_32.c -I/home/linuxbrew/.linuxbrew/include/ -I/home/linuxbrew/.linuxbrew/Cellar/xorgproto/2025.1/include/ -I/var/home/linuxbrew/.linuxbrew/Cellar/libxcb/1.17.0/include/
-g++ $@ -march=native main.cpp *.o -I"../../extra/REII Embree 1.1.0/include/" -I"../../extra/REII Embree 1.1.0/include/renderer/" /home/linuxbrew/.linuxbrew/Cellar/glfw/3.5.1/lib/libglfw3.a /home/linuxbrew/.linuxbrew/lib/libX11.so /home/linuxbrew/.linuxbrew/lib/libvulkan.so -lm "../../extra/REII Embree 1.1.0/embree/build/librenderer.a" "../../extra/REII Embree 1.1.0/embree/build/librtcore.a" "../../extra/REII Embree 1.1.0/embree/build/libsys.a" "../../extra/REII Embree 1.1.0/embree/build/libimage.a"
+g++ $@ -march=native main.cpp *.o -I"../../extra/Embree 1.1.0/include/" -I"../../extra/Embree 1.1.0/include/renderer/" /home/linuxbrew/.linuxbrew/Cellar/glfw/3.5.1/lib/libglfw3.a /home/linuxbrew/.linuxbrew/lib/libX11.so /home/linuxbrew/.linuxbrew/lib/libvulkan.so -lm "../../extra/Embree 1.1.0/embree/build/librenderer.a" "../../extra/Embree 1.1.0/embree/build/librtcore.a" "../../extra/Embree 1.1.0/embree/build/libsys.a" "../../extra/Embree 1.1.0/embree/build/libimage.a"
 exit
 #endif
 
@@ -22,32 +22,32 @@ exit
 #if defined(__linux__) || defined(__MINGW32__)
   #include <x86intrin.h>
 #endif
-#include "../../extra/REII Embree 1.1.0/include/sys/platform.h"
-#include "../../extra/REII Embree 1.1.0/include/sys/filename.h"
-#include "../../extra/REII Embree 1.1.0/include/sys/ref.h"
-#include "../../extra/REII Embree 1.1.0/include/lexers/streamfilters.h"
-#include "../../extra/REII Embree 1.1.0/include/lexers/parsestream.h"
-#include "../../extra/REII Embree 1.1.0/include/loaders/loaders.h"
-#include "../../extra/REII Embree 1.1.0/include/math/stlmath.h"
-#include "../../extra/REII Embree 1.1.0/include/math/vec2.h"
-#include "../../extra/REII Embree 1.1.0/include/math/vec3.h"
-#include "../../extra/REII Embree 1.1.0/include/math/vec4.h"
-#include "../../extra/REII Embree 1.1.0/include/math/col3.h"
-#include "../../extra/REII Embree 1.1.0/include/math/affinespace.h"
-#include "../../extra/REII Embree 1.1.0/include/image/image.h"
-#include "../../extra/REII Embree 1.1.0/include/renderer/api/device.h"
-#include "../../extra/REII Embree 1.1.0/include/renderer/api/handle.h"
+#include "../../extra/Embree 1.1.0/include/sys/platform.h"
+#include "../../extra/Embree 1.1.0/include/sys/filename.h"
+#include "../../extra/Embree 1.1.0/include/sys/ref.h"
+#include "../../extra/Embree 1.1.0/include/lexers/streamfilters.h"
+#include "../../extra/Embree 1.1.0/include/lexers/parsestream.h"
+#include "../../extra/Embree 1.1.0/include/loaders/loaders.h"
+#include "../../extra/Embree 1.1.0/include/math/stlmath.h"
+#include "../../extra/Embree 1.1.0/include/math/vec2.h"
+#include "../../extra/Embree 1.1.0/include/math/vec3.h"
+#include "../../extra/Embree 1.1.0/include/math/vec4.h"
+#include "../../extra/Embree 1.1.0/include/math/col3.h"
+#include "../../extra/Embree 1.1.0/include/math/affinespace.h"
+#include "../../extra/Embree 1.1.0/include/image/image.h"
+#include "../../extra/Embree 1.1.0/include/renderer/api/device.h"
+#include "../../extra/Embree 1.1.0/include/renderer/api/handle.h"
 
 // NOTE(Constantine): Paths relative to example's vs2019/ folder:
 #if defined(_WIN32)
   #ifdef _DEBUG
-    #pragma comment(lib, "../../../extra/REII Embree 1.1.0/embree/x64/Debug/common.lib")
-    #pragma comment(lib, "../../../extra/REII Embree 1.1.0/embree/x64/Debug/renderer.lib")
-    #pragma comment(lib, "../../../extra/REII Embree 1.1.0/embree/x64/Debug/rtcore.lib")
+    #pragma comment(lib, "../../../extra/Embree 1.1.0/embree/x64/Debug/common.lib")
+    #pragma comment(lib, "../../../extra/Embree 1.1.0/embree/x64/Debug/renderer.lib")
+    #pragma comment(lib, "../../../extra/Embree 1.1.0/embree/x64/Debug/rtcore.lib")
   #else
-    #pragma comment(lib, "../../../extra/REII Embree 1.1.0/embree/x64/Release/common.lib")
-    #pragma comment(lib, "../../../extra/REII Embree 1.1.0/embree/x64/Release/renderer.lib")
-    #pragma comment(lib, "../../../extra/REII Embree 1.1.0/embree/x64/Release/rtcore.lib")
+    #pragma comment(lib, "../../../extra/Embree 1.1.0/embree/x64/Release/common.lib")
+    #pragma comment(lib, "../../../extra/Embree 1.1.0/embree/x64/Release/renderer.lib")
+    #pragma comment(lib, "../../../extra/Embree 1.1.0/embree/x64/Release/rtcore.lib")
   #endif
 #endif
 

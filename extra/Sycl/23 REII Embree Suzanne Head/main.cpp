@@ -1,7 +1,7 @@
 #if 0
 source /opt/intel/oneapi/setvars.sh intel64
 icx -c ../../../vkfast.c ../../../extra/REII/vkfast_extra_reii.c /home/linuxbrew/RedGpuSDK/redgpu.c /home/linuxbrew/RedGpuSDK/redgpu_2.c /home/linuxbrew/RedGpuSDK/redgpu_32.c -I/home/linuxbrew/.linuxbrew/include/ -I/home/linuxbrew/.linuxbrew/Cellar/xorgproto/2025.1/include/ -I/var/home/linuxbrew/.linuxbrew/Cellar/libxcb/1.17.0/include/
-icpx -DRTM_ENABLE_EMBREE_GPU -fsycl -fsycl-targets=spir64 -Xclang -fsycl-allow-func-ptr -I/opt/intel-embree/include -L/opt/intel-embree/build/ main.cpp *.o -I"../../../extra/REII Embree 1.1.0/include/renderer/" /home/linuxbrew/.linuxbrew/Cellar/glfw/3.5.1/lib/libglfw3.a /home/linuxbrew/.linuxbrew/lib/libX11.so /home/linuxbrew/.linuxbrew/lib/libvulkan.so -lm "../../../extra/REII Embree 1.1.0/embree/build/librenderer.a" "../../../extra/REII Embree 1.1.0/embree/build/librtcore.a" "../../../extra/REII Embree 1.1.0/embree/build/libsys.a" "../../../extra/REII Embree 1.1.0/embree/build/libimage.a" -lembree4_sycl -lembree4
+icpx -DRTM_ENABLE_EMBREE_GPU -fsycl -fsycl-targets=spir64 -Xclang -fsycl-allow-func-ptr -I/opt/intel-embree/include -L/opt/intel-embree/build/ main.cpp *.o -I"../../../extra/Embree 1.1.0/include/renderer/" /home/linuxbrew/.linuxbrew/Cellar/glfw/3.5.1/lib/libglfw3.a /home/linuxbrew/.linuxbrew/lib/libX11.so /home/linuxbrew/.linuxbrew/lib/libvulkan.so -lm "../../../extra/Embree 1.1.0/embree/build/librenderer.a" "../../../extra/Embree 1.1.0/embree/build/librtcore.a" "../../../extra/Embree 1.1.0/embree/build/libsys.a" "../../../extra/Embree 1.1.0/embree/build/libimage.a" -lembree4_sycl -lembree4
 exit
 #endif
 // XDG_SESSION_TYPE=x11 LD_LIBRARY_PATH=/opt/intel-embree/build/:$LD_LIBRARY_PATH ./a.out
@@ -25,21 +25,21 @@ exit
 #if defined(__linux__) || defined(__MINGW32__)
 #include <x86intrin.h>
 #endif
-#include "../../../extra/REII Embree 1.1.0/include/sys/platform.h"
-#include "../../../extra/REII Embree 1.1.0/include/sys/filename.h"
-#include "../../../extra/REII Embree 1.1.0/include/sys/ref.h"
-#include "../../../extra/REII Embree 1.1.0/include/lexers/streamfilters.h"
-#include "../../../extra/REII Embree 1.1.0/include/lexers/parsestream.h"
-#include "../../../extra/REII Embree 1.1.0/include/loaders/loaders.h"
-#include "../../../extra/REII Embree 1.1.0/include/math/stlmath.h"
-#include "../../../extra/REII Embree 1.1.0/include/math/vec2.h"
-#include "../../../extra/REII Embree 1.1.0/include/math/vec3.h"
-#include "../../../extra/REII Embree 1.1.0/include/math/vec4.h"
-#include "../../../extra/REII Embree 1.1.0/include/math/col3.h"
-#include "../../../extra/REII Embree 1.1.0/include/math/affinespace.h"
-#include "../../../extra/REII Embree 1.1.0/include/image/image.h"
-#include "../../../extra/REII Embree 1.1.0/include/renderer/api/device.h"
-#include "../../../extra/REII Embree 1.1.0/include/renderer/api/handle.h"
+#include "../../../extra/Embree 1.1.0/include/sys/platform.h"
+#include "../../../extra/Embree 1.1.0/include/sys/filename.h"
+#include "../../../extra/Embree 1.1.0/include/sys/ref.h"
+#include "../../../extra/Embree 1.1.0/include/lexers/streamfilters.h"
+#include "../../../extra/Embree 1.1.0/include/lexers/parsestream.h"
+#include "../../../extra/Embree 1.1.0/include/loaders/loaders.h"
+#include "../../../extra/Embree 1.1.0/include/math/stlmath.h"
+#include "../../../extra/Embree 1.1.0/include/math/vec2.h"
+#include "../../../extra/Embree 1.1.0/include/math/vec3.h"
+#include "../../../extra/Embree 1.1.0/include/math/vec4.h"
+#include "../../../extra/Embree 1.1.0/include/math/col3.h"
+#include "../../../extra/Embree 1.1.0/include/math/affinespace.h"
+#include "../../../extra/Embree 1.1.0/include/image/image.h"
+#include "../../../extra/Embree 1.1.0/include/renderer/api/device.h"
+#include "../../../extra/Embree 1.1.0/include/renderer/api/handle.h"
 
 const size_t stack_verticesCount = 2904;
 const size_t stack_indicesCount  = 2904;
