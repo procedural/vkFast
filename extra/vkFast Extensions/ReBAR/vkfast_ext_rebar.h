@@ -4,20 +4,6 @@
 #include "../../../vkfast_ex.h"
 #include "../../../vkfast_ids.h"
 
-#if defined(_WIN32)
-  #if defined(VKFAST_INCLUDE_TERMUX_PATHS)
-    #include "/data/data/com.termux/files/home/RedGpuSDK/redgpu_context_from_vk.h"
-  #elif defined(VKFAST_INCLUDE_LINUX_PATHS)
-    #include "/home/linuxbrew/RedGpuSDK/redgpu_context_from_vk.h"
-  #else
-    #include "C:/RedGpuSDK/redgpu_context_from_vk.h"
-  #endif
-#elif defined(__linux__) && !defined(__ANDROID__)
-  #include "/home/linuxbrew/RedGpuSDK/redgpu_context_from_vk.h"
-#else
-  #error Unsupported OS for now
-#endif
-
 typedef struct VfeReBARMallocShared {
   RedArray        array;
   RedHandleMemory memory;
