@@ -95,27 +95,30 @@ VFE_REBAR_API_PRE void VFE_REBAR_API_POST vfeReBARGetStorageRawFL(gpu_handle_con
 
   RedHandleGpu gpu = vkfast->gpu;
 
-  if (pointerStart == NULL) {
-    pointerStart = handles->base;
+  uint64_t bytesFirst = 0;
+  {
+    if (pointerStart == NULL) {
+      pointerStart = handles->base;
+    }
+
+    REDGPU_2_EXPECTWG(pointerStart >= handles->base);
+
+    if (bytesCount == 0) {
+      // Filling
+      // RedStructMemberArray;
+      outStorageRaw->array = handles->array.handle;
+      outStorageRaw->arrayRangeBytesFirst = 0;
+      outStorageRaw->arrayRangeBytesCount = 0;
+      return;
+    }
+
+    bytesFirst = handles->base - pointerStart;
+    if (bytesCount == (uint64_t)-1) {
+      bytesCount = handles->bytesCount - bytesFirst;
+    }
+
+    REDGPU_2_EXPECTWG((bytesFirst + bytesCount) <= handles->bytesCount);
   }
-
-  REDGPU_2_EXPECTWG(pointerStart >= handles->base);
-
-  if (bytesCount == 0) {
-    // Filling
-    // RedStructMemberArray;
-    outStorageRaw->array = handles->array.handle;
-    outStorageRaw->arrayRangeBytesFirst = 0;
-    outStorageRaw->arrayRangeBytesCount = 0;
-    return;
-  }
-
-  uint64_t bytesFirst = handles->base - pointerStart;
-  if (bytesCount == (uint64_t)-1) {
-    bytesCount = handles->bytesCount - bytesFirst;
-  }
-
-  REDGPU_2_EXPECTWG((bytesFirst + bytesCount) <= handles->bytesCount);
 
   // Filling
   // RedStructMemberArray;
