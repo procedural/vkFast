@@ -43,8 +43,10 @@ int main() {
     float x, y, z, w;
   };
 
-  VfeReBARMallocShared storageInputSharedDataHandles = {0};
-  struct float4 * storage_input = (struct float4 *)vfeReBARMallocShared(ctx, 2 * sizeof(struct float4), &storageInputSharedDataHandles);
+  VfeReBARMallocShared storageInputHandles = {0};
+  struct float4 * storage_input = (struct float4 *)vfeReBARMallocShared(ctx, 2 * sizeof(struct float4), &storageInputHandles);
+  RedStructMemberArray storageInputStorageRaw = {0};
+  vfeReBARGetStorageRawFL(ctx, &storageInputHandles, NULL, -1, &storageInputStorageRaw, FF, LL);
 
   storage_input[0].x = 4;
   storage_input[0].y = 8;
@@ -56,8 +58,10 @@ int main() {
   storage_input[1].z = 42;
   storage_input[1].w = 108;
 
-  VfeReBARMallocShared storageOutputSharedDataHandles = {0};
-  struct float4 * storage_output = (struct float4 *)vfeReBARMallocShared(ctx, 1 * sizeof(struct float4), &storageOutputSharedDataHandles);
+  VfeReBARMallocShared storageOutputHandles = {0};
+  struct float4 * storage_output = (struct float4 *)vfeReBARMallocShared(ctx, 1 * sizeof(struct float4), &storageOutputHandles);
+  RedStructMemberArray storageOutputStorageRaw = {0};
+  vfeReBARGetStorageRawFL(ctx, &storageOutputHandles, NULL, -1, &storageOutputStorageRaw, FF, LL);
 
   #include "add.cs.h"
   gpu_program_info_t cs_info = {0};
@@ -91,6 +95,8 @@ int main() {
   VfeReBARMallocShared pixelsHandles = {0};
   volatile struct Pixels * pix = (volatile struct Pixels *)vfeReBARMallocShared(ctx, sizeof(struct Pixels), &pixelsHandles);
   REDGPU_2_EXPECTFL(pix != NULL);
+  RedStructMemberArray pixelsStorageRaw = {0};
+  vfeReBARGetStorageRawFL(ctx, &pixelsHandles, NULL, -1, &pixelsStorageRaw, FF, LL);
 
   while (vfWindowLoop(ctx)) {
     gpu_batch_info_t bindings_info = {0};
@@ -99,8 +105,8 @@ int main() {
     batch = vfBatchBegin(ctx, batch, &bindings_info, NULL, FF, LL);
     vfBatchBindProgramPipelineCompute(ctx, batch, pp, FF, LL);
     vfBatchBindNewBindingsSet(ctx, batch, countof(slots), slots, FF, LL);
-    vfBatchBindStorageRaw(ctx, batch, 0, 1, &storageInputSharedDataHandles.storageRaw, FF, LL);
-    vfBatchBindStorageRaw(ctx, batch, 1, 1, &storageOutputSharedDataHandles.storageRaw, FF, LL);
+    vfBatchBindStorageRaw(ctx, batch, 0, 1, &storageInputStorageRaw, FF, LL);
+    vfBatchBindStorageRaw(ctx, batch, 1, 1, &storageOutputStorageRaw, FF, LL);
     vfBatchBindNewBindingsEnd(ctx, batch, FF, LL);
     float salt[4] = {0};
     salt[0] = 0;
@@ -170,7 +176,7 @@ int main() {
       }
     }
     gpu_thread_t gpu_threads[2] = {gpu_thread, 0};
-    vfAsyncDrawPixelsRaw(ctx, &pixelsHandles.storageRaw, NULL, 2, gpu_threads, array65536, FF, LL);
+    vfAsyncDrawPixelsRaw(ctx, &pixelsStorageRaw, NULL, 2, gpu_threads, array65536, FF, LL);
   }
   
   vfAllQueuesWaitIdle(ctx, FF, LL);
@@ -178,8 +184,8 @@ int main() {
   vfGpuThreadDestroy(ctx, gpu_thread);
 
   vfeReBARFreeShared(ctx, &pixelsHandles);
-  vfeReBARFreeShared(ctx, &storageOutputSharedDataHandles);
-  vfeReBARFreeShared(ctx, &storageInputSharedDataHandles);
+  vfeReBARFreeShared(ctx, &storageOutputHandles);
+  vfeReBARFreeShared(ctx, &storageInputHandles);
 
   uint64_t ids[] = {
     cs,
