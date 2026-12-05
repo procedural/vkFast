@@ -44,7 +44,7 @@ int main() {
   };
 
   VfeReBARMallocShared storageInputHandles = {0};
-  struct float4 * storage_input = (struct float4 *)vfeReBARMallocShared(ctx, 2 * sizeof(struct float4), &storageInputHandles);
+  struct float4 * storage_input = (struct float4 *)vfeReBARMallocSharedFL(ctx, 2 * sizeof(struct float4), &storageInputHandles, FF, LL);
   RedStructMemberArray storageInputStorageRaw = {0};
   vfeReBARGetStorageRawFL(ctx, &storageInputHandles, NULL, -1, &storageInputStorageRaw, FF, LL);
 
@@ -58,8 +58,10 @@ int main() {
   storage_input[1].z = 42;
   storage_input[1].w = 108;
 
+  vfeEmuReBARUploadFL(ctx, &storageInputHandles, NULL, -1, FF, LL);
+
   VfeReBARMallocShared storageOutputHandles = {0};
-  struct float4 * storage_output = (struct float4 *)vfeReBARMallocShared(ctx, 1 * sizeof(struct float4), &storageOutputHandles);
+  struct float4 * storage_output = (struct float4 *)vfeEmuReBARMallocSharedReadbackOnlyFL(ctx, 1 * sizeof(struct float4), &storageOutputHandles, FF, LL);
   RedStructMemberArray storageOutputStorageRaw = {0};
   vfeReBARGetStorageRawFL(ctx, &storageOutputHandles, NULL, -1, &storageOutputStorageRaw, FF, LL);
 
@@ -122,6 +124,8 @@ int main() {
     uint64_t wait = vfAsyncBatchExecuteRaw(ctx, 1, &batchRaw, 1, &gpu_thread, array65536, FF, LL);
     vfAsyncWaitToFinish(ctx, wait, FF, LL);
 
+    vfeEmuReBARReadbackFL(ctx, &storageOutputHandles, NULL, -1, FF, LL);
+
     // NOTE(Constantine): Expected result: 20 30 50 130 (20 31 57 124 + salt)"
     printf("Result: %f %f %f %f\n",
       storage_output[0].x,
@@ -175,6 +179,8 @@ int main() {
         }
       }
     }
+    vfeEmuReBARUploadFL(ctx, &pixelsHandles, NULL, -1, FF, LL);
+
     gpu_thread_t gpu_threads[2] = {gpu_thread, 0};
     vfAsyncDrawPixelsRaw(ctx, &pixelsStorageRaw, NULL, 2, gpu_threads, array65536, FF, LL);
   }
