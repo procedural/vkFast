@@ -987,6 +987,7 @@ VFE_REBAR_API_PRE uint64_t VFE_REBAR_API_POST vfeEmuReBARUploadBatchFL(gpu_handl
   // NOTE(Constantine)(Dec 5, 2026):
   // Note vfeEmuReBARUploadBatch() doesn't copy and flush memory from base pointer to uploadPtr,
   // so the user needs to either use vfeEmuReBARUpload() or copy and flush memory himself/herself.
+  // In future, I can add an arrayed version of vfeEmuReBARUpload() procedure that generates and submits many batches in one go.
 
   vf_handle_context_t * vkfast = (vf_handle_context_t *)(void *)context;
 
@@ -1049,6 +1050,7 @@ VFE_REBAR_API_PRE uint64_t VFE_REBAR_API_POST vfeEmuReBARReadbackBatchFL(gpu_han
   // NOTE(Constantine)(Dec 5, 2026):
   // Note vfeEmuReBARReadbackBatch() doesn't invalidate and copy memory from readbackPtr to base pointer,
   // so the user needs to either use vfeEmuReBARReadback() or invalidate and copy memory himself/herself.
+  // In future, I can add an arrayed version of vfeEmuReBARReadback() procedure that generates and submits many batches in one go.
 
   vf_handle_context_t * vkfast = (vf_handle_context_t *)(void *)context;
 
