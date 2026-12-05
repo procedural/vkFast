@@ -2863,6 +2863,7 @@ GPU_API_PRE uint64_t GPU_API_POST vfBatchBeginEx(gpu_handle_context_t context, u
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchStorageCopyRaw(gpu_handle_context_t context, uint64_t batch_id, RedHandleArray from_storage_raw, RedHandleArray to_storage_raw, const RedCopyArrayRange * range, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -2878,6 +2879,7 @@ GPU_API_PRE void GPU_API_POST vfBatchStorageCopyRaw(gpu_handle_context_t context
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchBindProgramPipelineCompute(gpu_handle_context_t context, uint64_t batch_id, uint64_t program_pipeline_compute_id, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -2897,6 +2899,7 @@ GPU_API_PRE void GPU_API_POST vfBatchBindProgramPipelineCompute(gpu_handle_conte
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchBindNewBindingsSet(gpu_handle_context_t context, uint64_t batch_id, int slots_count, const RedStructDeclarationMember * slots, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -2936,6 +2939,7 @@ GPU_API_PRE void GPU_API_POST vfBatchBindNewBindingsSet(gpu_handle_context_t con
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchBindStorageRaw(gpu_handle_context_t context, uint64_t batch_id, int slot, int storage_raw_count, const RedStructMemberArray * storage_raw, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -2971,6 +2975,7 @@ GPU_API_PRE void GPU_API_POST vfBatchBindStorageRaw(gpu_handle_context_t context
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchBindTextureRWEx(gpu_handle_context_t context, uint64_t batch_id, int slot, int textures_rw_count, const RedStructMemberTexture * textures_rw, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -3001,6 +3006,7 @@ GPU_API_PRE void GPU_API_POST vfBatchBindTextureRWEx(gpu_handle_context_t contex
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchBindNewBindingsEnd(gpu_handle_context_t context, uint64_t batch_id, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -3032,6 +3038,7 @@ GPU_API_PRE void GPU_API_POST vfBatchBindNewBindingsEnd(gpu_handle_context_t con
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchBindVariablesCopy(gpu_handle_context_t context, uint64_t batch_id, unsigned variables_bytes_offset, unsigned data_bytes_count, const void * data, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -3050,6 +3057,7 @@ GPU_API_PRE void GPU_API_POST vfBatchBindVariablesCopy(gpu_handle_context_t cont
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchCompute(gpu_handle_context_t context, uint64_t batch_id, unsigned workgroups_count_x, unsigned workgroups_count_y, unsigned workgroups_count_z, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -3079,6 +3087,7 @@ GPU_API_PRE void GPU_API_POST vfBatchComputeLaunchThreadsExactEx(gpu_handle_cont
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchBarrierMemory(gpu_handle_context_t context, uint64_t batch_id, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -3091,6 +3100,7 @@ GPU_API_PRE void GPU_API_POST vfBatchBarrierMemory(gpu_handle_context_t context,
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchBarrierCpuReadback(gpu_handle_context_t context, uint64_t batch_id, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -3103,6 +3113,7 @@ GPU_API_PRE void GPU_API_POST vfBatchBarrierCpuReadback(gpu_handle_context_t con
 }
 
 GPU_API_PRE void GPU_API_POST vfBatchEnd(gpu_handle_context_t context, uint64_t batch_id, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -3288,6 +3299,7 @@ GPU_API_PRE void GPU_API_POST vfGpuThreadDestroy(gpu_handle_context_t context, g
 }
 
 GPU_API_PRE RedHandleCalls GPU_API_POST vfBatchGetRawHandle(gpu_handle_context_t context, uint64_t batch_id, const char * optionalFile, int optionalLine) {
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -3922,6 +3934,7 @@ GPU_API_PRE void GPU_API_POST vfBatchGpuToCpuSignalSignal(uint64_t batch_id, gpu
   const char * optionalFile = NULL;
   int optionalLine = 0;
 
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
   RedHandleGpu gpu = vkfast->gpu;
@@ -4020,6 +4033,7 @@ GPU_API_PRE void GPU_API_POST vfBatchArrayTimestampWrite(uint64_t batch_id, gpu_
   const char * optionalFile = NULL;
   int optionalLine = 0;
 
+  REDGPU_2_EXPECT(batch_id != 0);
   vf_handle_t * batch = (vf_handle_t *)(void *)batch_id;
   vf_handle_context_t * vkfast = batch->vkfast;
 
