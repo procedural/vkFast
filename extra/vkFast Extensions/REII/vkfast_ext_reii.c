@@ -1327,6 +1327,7 @@ GPU_API_PRE void GPU_API_POST reiiTextureDefineAndCopyFromCpuEx(gpu_handle_conte
   int optionalLine = 0;
 
   uint64_t batch = reiiTextureDefineAndCopyFromCpuBatchEx(context, binding, bindingTexture, bindingLevel, bindingTexelFormat, width, height, texelsFormat, texelsType, texelsBytesAlignment, texels, queueFamilyIndexToSubmitCopyCommands, gpu_threads_count, gpu_threads, gpu_threads_array_of_65536_int_values);
+
   RedHandleCalls batchRaw = vfBatchGetRawHandle(context, batch, optionalFile, optionalLine);
   uint64_t wait = vfAsyncBatchExecuteRawEx(context, queueToSubmitCopyCommands, 1, &batchRaw, gpu_threads_count, gpu_threads, gpu_threads_array_of_65536_int_values, optionalFile, optionalLine);
   vfAsyncWaitToFinish(context, wait, optionalFile, optionalLine);
