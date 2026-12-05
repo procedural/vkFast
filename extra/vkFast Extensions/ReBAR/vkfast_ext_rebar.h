@@ -19,10 +19,9 @@
 #endif
 
 typedef struct VfeReBARMallocShared {
-  RedArray             array;
-  RedHandleMemory      memory;
-  RedStructMemberArray storageRaw;
-  uint64_t             bytesCount;
+  RedArray        array;
+  RedHandleMemory memory;
+  uint64_t        bytesCount;
 } VfeReBARMallocShared;
 
 #if !defined(VFE_REBAR_API_NON_STATIC) && !defined(ALL_API_NON_STATIC)
@@ -160,17 +159,11 @@ static void * vfeReBARInternalMallocShared(gpu_handle_context_t context, uint64_
   );
   REDGPU_2_EXPECTWG(volatilePointerReBAR != NULL);
 
-  RedStructMemberArray storageRaw = {0};
-  storageRaw.array                = array.handle;
-  storageRaw.arrayRangeBytesFirst = 0;
-  storageRaw.arrayRangeBytesCount = bytesCount;
-
   REDGPU_2_EXPECTWG(outArray != NULL);
   // Filling
   // VfeReBARMallocShared;
   outArray->array      = array;
   outArray->memory     = memory;
-  outArray->storageRaw = storageRaw;
   outArray->bytesCount = bytesCount;
 
   return volatilePointerReBAR;
