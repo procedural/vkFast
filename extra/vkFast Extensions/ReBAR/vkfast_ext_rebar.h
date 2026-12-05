@@ -159,13 +159,13 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
   }
 
   const uint64_t minAllowedBytesCount = 1024ULL * 1024*1024; // NOTE(Constantine): Requiring 1024 MB of ReBAR VRAM minimum.
-  unsigned pickedMemoryTypeReBAR = -1;
+  unsigned pickedMemoryTypeIndexReBAR = -1;
   if (vkfast->gpuInfo->gpuType == RED_GPU_TYPE_DISCRETE) {
-    pickedMemoryTypeReBAR = red2MemoryTypeIndexPickFirstReBARdGpu(vkfast->gpuInfo, array.memoryTypesSupported, minAllowedBytesCount);
+    pickedMemoryTypeIndexReBAR = red2MemoryTypeIndexPickFirstReBARdGpu(vkfast->gpuInfo, array.memoryTypesSupported, minAllowedBytesCount);
   } else {
-    pickedMemoryTypeReBAR = red2MemoryTypeIndexPickFirstReBARiGpu(vkfast->gpuInfo, array.memoryTypesSupported, minAllowedBytesCount);
+    pickedMemoryTypeIndexReBAR = red2MemoryTypeIndexPickFirstReBARiGpu(vkfast->gpuInfo, array.memoryTypesSupported, minAllowedBytesCount);
   }
-  REDGPU_2_EXPECTWG(!"Memory type pick fail" || (pickedMemoryTypeReBAR != -1));
+  REDGPU_2_EXPECTWG(!"Memory type index pick fail" || (pickedMemoryTypeIndexReBAR != -1));
 
   RedHandleMemory memory = NULL;
   np(redMemoryAllocate,
@@ -173,7 +173,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
     gpu, vkfast->gpu,
     handleName, NULL,
     bytesCount, array.memoryBytesCount,
-    memoryTypeIndex, pickedMemoryTypeReBAR,
+    memoryTypeIndex, pickedMemoryTypeIndexReBAR,
     dedicateToArray, NULL,
     dedicateToImage, NULL,
     memoryBitflags, 0,
