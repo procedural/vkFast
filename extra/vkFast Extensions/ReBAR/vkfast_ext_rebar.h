@@ -5,25 +5,26 @@
 #include "../../../vkfast_ids.h"
 
 typedef struct VfeReBARMallocShared {
-  unsigned char * base;
-  RedArray        array;
-  RedHandleMemory memory;
-  uint64_t        bytesCount;
+  unsigned char *      base;
+  RedArray             array;
+  RedHandleMemory      memory;
+  uint64_t             bytesCount;
+  RedStructMemberArray storageRaw;
 
   #if defined(VFE_REBAR_IMPLEMENTATION_EMULATE)
   // NOTE(Constantine):
   // vfeReBARMallocShared() sets base to Upload pointer, sets uploadPtr to Upload pointer, sets readbackPtr to NULL, sets needsToCopyFromBasePtr to 0.
   // vfeEmuReBARMallocSharedReadbackOnly() sets base to Readback pointer, sets uploadPtr to NULL, sets readbackPtr to Readback pointer, sets needsToCopyFromBasePtr to 0.
   // vfeEmuReBARMallocSharedWithReadback() sets base to Malloc pointer, sets uploadPtr to Upload pointer, sets readbackPtr to Readback pointer, sets needsToCopyFromBasePtr to 1.
-  unsigned char * uploadPtr;
-  unsigned char * readbackPtr;
-  RedBool32       needsToCopyFromBasePtr;
+  unsigned char *      uploadPtr;
+  unsigned char *      readbackPtr;
+  RedBool32            needsToCopyFromBasePtr;
 
-  RedArray        arrayUpload;
-  RedHandleMemory memoryUpload;
+  RedArray             arrayUpload;
+  RedHandleMemory      memoryUpload;
 
-  RedArray        arrayReadback;
-  RedHandleMemory memoryReadback;
+  RedArray             arrayReadback;
+  RedHandleMemory      memoryReadback;
   #endif
 } VfeReBARMallocShared;
 
@@ -231,6 +232,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
   outHandles->array      = array;
   outHandles->memory     = memory;
   outHandles->bytesCount = bytesCount;
+  vfeReBARGetStorageRawFL(context, outHandles, NULL, -1, &outHandles->storageRaw, optionalFile, optionalLine);
 
   return volatilePointerReBAR;
 }

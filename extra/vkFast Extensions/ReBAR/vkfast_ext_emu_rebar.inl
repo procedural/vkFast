@@ -274,6 +274,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
   outHandles->array          = arrayVram;
   outHandles->memory         = memoryVram;
   outHandles->bytesCount     = bytesCount;
+  vfeReBARGetStorageRawFL(context, outHandles, NULL, -1, &outHandles->storageRaw, optionalFile, optionalLine);
 
   outHandles->uploadPtr      = volatilePointerUpload;
   outHandles->readbackPtr    = NULL;
@@ -552,6 +553,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedReadbackOnlyF
   outHandles->array          = arrayVram;
   outHandles->memory         = memoryVram;
   outHandles->bytesCount     = bytesCount;
+  vfeReBARGetStorageRawFL(context, outHandles, NULL, -1, &outHandles->storageRaw, optionalFile, optionalLine);
 
   outHandles->uploadPtr      = NULL;
   outHandles->readbackPtr    = volatilePointerReadback;
@@ -813,6 +815,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedWithReadbackF
   outHandles->array          = arrayVram;
   outHandles->memory         = memoryVram;
   outHandles->bytesCount     = bytesCount;
+  vfeReBARGetStorageRawFL(context, outHandles, NULL, -1, &outHandles->storageRaw, optionalFile, optionalLine);
 
   outHandles->uploadPtr      = volatilePointerUpload;
   outHandles->readbackPtr    = volatilePointerReadback;
