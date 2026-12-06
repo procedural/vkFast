@@ -29,8 +29,6 @@ int main() {
 
   VfeReBARMallocShared storageInputHandles = {0};
   struct float4 * storage_input = (struct float4 *)vfeReBARMallocShared(ctx, 2 * sizeof(struct float4), &storageInputHandles);
-  RedStructMemberArray storageInputStorageRaw = {0};
-  vfeReBARGetStorageRawFL(ctx, &storageInputHandles, NULL, -1, &storageInputStorageRaw, FF, LL);
 
   storage_input[0].x = 4;
   storage_input[0].y = 8;
@@ -46,8 +44,6 @@ int main() {
 
   VfeReBARMallocShared storageOutputHandles = {0};
   struct float4 * storage_output = (struct float4 *)vfeEmuReBARMallocSharedReadbackOnly(ctx, 1 * sizeof(struct float4), &storageOutputHandles);
-  RedStructMemberArray storageOutputStorageRaw = {0};
-  vfeReBARGetStorageRawFL(ctx, &storageOutputHandles, NULL, -1, &storageOutputStorageRaw, FF, LL);
 
   #include "add.cs.h"
   gpu_program_info_t cs_info = {0};
@@ -81,8 +77,8 @@ int main() {
     batch = vfBatchBegin(ctx, batch, &bindings_info, NULL, FF, LL);
     vfBatchBindProgramPipelineCompute(ctx, batch, pp, FF, LL);
     vfBatchBindNewBindingsSet(ctx, batch, countof(slots), slots, FF, LL);
-    vfBatchBindStorageRaw(ctx, batch, 0, 1, &storageInputStorageRaw, FF, LL);
-    vfBatchBindStorageRaw(ctx, batch, 1, 1, &storageOutputStorageRaw, FF, LL);
+    vfBatchBindStorageRaw(ctx, batch, 0, 1, &storageInputHandles.storageRaw, FF, LL);
+    vfBatchBindStorageRaw(ctx, batch, 1, 1, &storageOutputHandles.storageRaw, FF, LL);
     vfBatchBindNewBindingsEnd(ctx, batch, FF, LL);
     float salt[4] = {0};
     salt[0] = 0;
