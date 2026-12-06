@@ -10,6 +10,7 @@ exit
 #include "../../vkfast.h"
 #include "../../extra/vkFast Extensions/REII/vkfast_ext_reii.h"
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
+#include "../../extra/ct_universal_stack/ct_universal_stack.h"
 #include "../Common/vkfast_examples_common.h"
 
 int main() {
@@ -54,16 +55,14 @@ int main() {
   VfeReBARMallocShared vertexDataHandles = {0};
   volatile ReiiVec4 * vertexData = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, (sizeof(ReiiVec4) * mesh_vertices_count) * 2, &vertexDataHandles);
 
-  ReiiUniStack vertexDataStack = {0};
-  vertexDataStack.arrayHandle         = vertexDataHandles.array.handle;
-  vertexDataStack.arrayPointer        = (void *)vertexData;
-  vertexDataStack.stack.base          = (void *)vertexData;
-  vertexDataStack.stack.bytesCountMax = vertexDataHandles.bytesCount;
+  CtUniStack vertexDataStack = {0};
+  vertexDataStack.base          = (void *)vertexData;
+  vertexDataStack.bytesCountMax = vertexDataHandles.bytesCount;
 
-  ReiiUniStack pos_stack = {0};
-  ReiiUniStack col_stack = {0};
-  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, sizeof(ReiiVec4) * mesh_vertices_count, &pos_stack, FF, LL);
-  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, sizeof(ReiiVec4) * mesh_vertices_count, &col_stack, FF, LL);
+  CtUniStack pos_stack = {0};
+  CtUniStack col_stack = {0};
+  ctUniStackViewAndAdvanceFL(&vertexDataStack, sizeof(ReiiVec4) * mesh_vertices_count, &pos_stack, FF, LL);
+  ctUniStackViewAndAdvanceFL(&vertexDataStack, sizeof(ReiiVec4) * mesh_vertices_count, &col_stack, FF, LL);
 
   #include "mesh.vs.h"
   #include "mesh.fs.h"
@@ -204,31 +203,33 @@ int main() {
     //clearC.a *= clearC.a; // Do not gamma correct alpha
     reiiCommandClearTexture(ctx, list, outputdstex, outputmstex, outputmstex->texture, REII_CLEAR_DEPTH_BIT | REII_CLEAR_COLOR_BIT, 0.f, 0, clearC.b, clearC.g, clearC.r, clearC.a);
     reiiCommandMeshSetState(ctx, list, &mesh_state, NULL);
-    reiiCommandBindNewBindingsSet(ctx, list, countof(slots), slots);
-    reiiCommandBindStorageRaw(ctx, list, 0, 1, &pos_stack.storageRaw);
-    reiiCommandBindStorageRaw(ctx, list, 1, 1, &col_stack.storageRaw);
-    reiiCommandBindNewBindingsEnd(ctx, list);
-    {
-      for (int i = 0; i < mesh_vertices_count; i += 1) {
-        ReiiVec4 * col = ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
-        ReiiVec4 * pos = ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
+    for (int i = 0; i < mesh_vertices_count; i += 1) {
+      ReiiVec4 * col = ctUniStackPushFL(&col_stack, sizeof(ReiiVec4), FF, LL);
+      ReiiVec4 * pos = ctUniStackPushFL(&pos_stack, sizeof(ReiiVec4), FF, LL);
 
-        float scale = 0.5f;
-        col[0] = (ReiiVec4){i * 0.00025f, 0, 0.1f, 1};
-        pos->x = mesh_vertices[i * 3 + 0] * scale;
-        pos->y = mesh_vertices[i * 3 + 1] * scale;
-        pos->z = mesh_vertices[i * 3 + 2] * scale;
-        pos->w = 1;
-      }
-      ctUniStackResetFL(&pos_stack.stack, FF, LL);
-      ctUniStackResetFL(&col_stack.stack, FF, LL);
+      float scale = 0.5f;
+      col[0] = (ReiiVec4){i * 0.00025f, 0, 0.1f, 1};
+      pos->x = mesh_vertices[i * 3 + 0] * scale;
+      pos->y = mesh_vertices[i * 3 + 1] * scale;
+      pos->z = mesh_vertices[i * 3 + 2] * scale;
+      pos->w = 1;
     }
+    reiiCommandBindNewBindingsSet(ctx, list, countof(slots), slots);
+    RedStructMemberArray posStorageRaw = {0};
+    RedStructMemberArray colStorageRaw = {0};
+    vfeReBARGetStorageRawFL(ctx, &vertexDataHandles, pos_stack.base, pos_stack.bytesCountTaken, &posStorageRaw, FF, LL);
+    vfeReBARGetStorageRawFL(ctx, &vertexDataHandles, col_stack.base, col_stack.bytesCountTaken, &colStorageRaw, FF, LL);
+    reiiCommandBindStorageRaw(ctx, list, 0, 1, &posStorageRaw);
+    reiiCommandBindStorageRaw(ctx, list, 1, 1, &colStorageRaw);
+    reiiCommandBindNewBindingsEnd(ctx, list);
     reiiCommandRenderTargetSet(ctx, list, NULL, outputmstex, outputmstex->texture);
     reiiCommandMeshLaunchThreads(ctx, list, 0, mesh_vertices_count, 0, 1);
     reiiCommandRenderTargetEnd(ctx, list);
     reiiCommandResolveMsaaColorTexture(ctx, list, outputmstex, outputtex);
     vfBatchBarrierMemory(ctx, batch, FF, LL);
     vfBatchEnd(ctx, batch, FF, LL);
+    ctUniStackResetFL(&pos_stack, FF, LL);
+    ctUniStackResetFL(&col_stack, FF, LL);
 
     RedHandleCalls batchRaw = vfBatchGetRawHandle(ctx, batch, FF, LL);
     uint64_t wait = vfAsyncBatchExecuteRaw(ctx, 1, &batchRaw, 1, &gpu_thread, array65536, FF, LL);
@@ -270,4 +271,8 @@ int main() {
   vfeReBARFreeShared(ctx, &vertexDataHandles);
   vfContextDeinit(ctx, FF, LL);
   vfExit(0);
+}
+
+void ctUniStackCallbackError(CtUniStack * stack, const char * error, const char * functionName, const char * optionalFile, int optionalLine) {
+  red2Crash(error, functionName, NULL, optionalFile, optionalLine);
 }

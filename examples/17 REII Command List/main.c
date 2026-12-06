@@ -9,8 +9,8 @@ exit
 
 #include "../../vkfast.h"
 #include "../../extra/vkFast Extensions/REII/vkfast_ext_reii.h"
-#include "../../extra/ct_universal_stack/ct_universal_stack.h"
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
+#include "../../extra/ct_universal_stack/ct_universal_stack.h"
 #include "../Common/vkfast_examples_common.h"
 
 int main() {
