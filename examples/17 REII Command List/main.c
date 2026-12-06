@@ -259,3 +259,7 @@ int main() {
   vfContextDeinit(ctx, FF, LL);
   vfExit(0);
 }
+
+void ctUniStackCallbackError(CtUniStack * stack, const char * error, const char * functionName, const char * optionalFile, int optionalLine) {
+  red2Crash(error, functionName, NULL, optionalFile, optionalLine);
+}
