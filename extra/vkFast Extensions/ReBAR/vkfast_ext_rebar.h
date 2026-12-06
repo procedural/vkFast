@@ -228,7 +228,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
   REDGPU_2_EXPECTWG(outHandles != NULL);
   // Filling
   // VfeReBARMallocShared;
-  outHandles->base       = volatilePointerReBAR;
+  outHandles->base       = (unsigned char *)volatilePointerReBAR;
   outHandles->array      = array;
   outHandles->memory     = memory;
   outHandles->bytesCount = bytesCount;

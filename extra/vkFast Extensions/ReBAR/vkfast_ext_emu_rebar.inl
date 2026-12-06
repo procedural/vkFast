@@ -270,13 +270,13 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
   REDGPU_2_EXPECTWG(outHandles != NULL);
   // Filling
   // VfeReBARMallocShared;
-  outHandles->base           = volatilePointerUpload;
+  outHandles->base           = (unsigned char *)volatilePointerUpload;
   outHandles->array          = arrayVram;
   outHandles->memory         = memoryVram;
   outHandles->bytesCount     = bytesCount;
   vfeReBARGetStorageRawFL(context, outHandles, NULL, -1, &outHandles->storageRaw, optionalFile, optionalLine);
 
-  outHandles->uploadPtr      = volatilePointerUpload;
+  outHandles->uploadPtr      = (unsigned char *)volatilePointerUpload;
   outHandles->readbackPtr    = NULL;
   outHandles->needsToCopyFromBasePtr = 0;
   outHandles->arrayUpload    = arrayUpload;
@@ -549,14 +549,14 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedReadbackOnlyF
   REDGPU_2_EXPECTWG(outHandles != NULL);
   // Filling
   // VfeReBARMallocShared;
-  outHandles->base           = volatilePointerReadback;
+  outHandles->base           = (unsigned char *)volatilePointerReadback;
   outHandles->array          = arrayVram;
   outHandles->memory         = memoryVram;
   outHandles->bytesCount     = bytesCount;
   vfeReBARGetStorageRawFL(context, outHandles, NULL, -1, &outHandles->storageRaw, optionalFile, optionalLine);
 
   outHandles->uploadPtr      = NULL;
-  outHandles->readbackPtr    = volatilePointerReadback;
+  outHandles->readbackPtr    = (unsigned char *)volatilePointerReadback;
   outHandles->needsToCopyFromBasePtr = 0;
   outHandles->arrayUpload    = (RedArray){0};
   outHandles->memoryUpload   = NULL;
@@ -811,14 +811,14 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedWithReadbackF
   REDGPU_2_EXPECTWG(outHandles != NULL);
   // Filling
   // VfeReBARMallocShared;
-  outHandles->base           = volatilePointerMalloc;
+  outHandles->base           = (unsigned char *)volatilePointerMalloc;
   outHandles->array          = arrayVram;
   outHandles->memory         = memoryVram;
   outHandles->bytesCount     = bytesCount;
   vfeReBARGetStorageRawFL(context, outHandles, NULL, -1, &outHandles->storageRaw, optionalFile, optionalLine);
 
-  outHandles->uploadPtr      = volatilePointerUpload;
-  outHandles->readbackPtr    = volatilePointerReadback;
+  outHandles->uploadPtr      = (unsigned char *)volatilePointerUpload;
+  outHandles->readbackPtr    = (unsigned char *)volatilePointerReadback;
   outHandles->needsToCopyFromBasePtr = 1;
   outHandles->arrayUpload    = arrayUpload;
   outHandles->memoryUpload   = memoryUpload;
