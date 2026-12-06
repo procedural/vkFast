@@ -849,7 +849,7 @@ VFE_REBAR_API_PRE void VFE_REBAR_API_POST vfeEmuReBARUploadFL(gpu_handle_context
       return;
     }
 
-    bytesFirst = handles->base - pointerStart;
+    bytesFirst = pointerStart - handles->base;
     if (bytesCount == (uint64_t)-1) {
       bytesCount = handles->bytesCount - bytesFirst;
     }
@@ -926,7 +926,7 @@ VFE_REBAR_API_PRE void VFE_REBAR_API_POST vfeEmuReBARReadbackFL(gpu_handle_conte
       return;
     }
 
-    bytesFirst = handles->base - pointerStart;
+    bytesFirst = pointerStart - handles->base;
     if (bytesCount == (uint64_t)-1) {
       bytesCount = handles->bytesCount - bytesFirst;
     }
@@ -1010,7 +1010,7 @@ VFE_REBAR_API_PRE uint64_t VFE_REBAR_API_POST vfeEmuReBARUploadBatchFL(gpu_handl
       return 0;
     }
 
-    bytesFirst = handles->base - pointerStart;
+    bytesFirst = pointerStart - handles->base;
     if (bytesCount == (uint64_t)-1) {
       bytesCount = handles->bytesCount - bytesFirst;
     }
@@ -1073,7 +1073,7 @@ VFE_REBAR_API_PRE uint64_t VFE_REBAR_API_POST vfeEmuReBARReadbackBatchFL(gpu_han
       return 0;
     }
 
-    bytesFirst = handles->base - pointerStart;
+    bytesFirst = pointerStart - handles->base;
     if (bytesCount == (uint64_t)-1) {
       bytesCount = handles->bytesCount - bytesFirst;
     }

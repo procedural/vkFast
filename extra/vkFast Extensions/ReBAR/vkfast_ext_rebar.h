@@ -113,7 +113,7 @@ VFE_REBAR_API_PRE void VFE_REBAR_API_POST vfeReBARGetStorageRawFL(gpu_handle_con
       return;
     }
 
-    bytesFirst = handles->base - pointerStart;
+    bytesFirst = pointerStart - handles->base;
     if (bytesCount == (uint64_t)-1) {
       bytesCount = handles->bytesCount - bytesFirst;
     }
