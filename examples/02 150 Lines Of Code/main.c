@@ -7,7 +7,7 @@ gcc $@ main.c ../../vkfast.c /home/linuxbrew/RedGpuSDK/redgpu.c /home/linuxbrew/
 exit
 #endif
 
-// cl main.c /std:c11 /link ..\..\libs\vkfast.lib
+// cl /std:c11 main.c /DVFE_REBAR_API_NON_STATIC /DVFE_REBAR_API_PRE="__declspec(dllimport)" /DVFE_REBAR_API_POST="" /link ..\..\libs\vkfast.lib
 
 #include "../../vkfast.h"
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
