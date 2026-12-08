@@ -7,6 +7,8 @@ gcc $@ main.c ../../vkfast.c /home/linuxbrew/RedGpuSDK/redgpu.c /home/linuxbrew/
 exit
 #endif
 
+// cl main.c /std:c11 /link ..\..\libs\vkfast.lib
+
 #include "../../vkfast.h"
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
 #include "../Common/vkfast_examples_common.h"

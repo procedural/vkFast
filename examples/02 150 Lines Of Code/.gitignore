@@ -2,3 +2,6 @@ dxc/*
 x64/*
 a.exe
 a.out
+main.exe
+main.obj
+vkfast.dll
