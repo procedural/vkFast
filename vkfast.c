@@ -197,7 +197,7 @@ static char * vfInternalStringJoin(const char ** strings, size_t stringsCount) {
   return result;
 }
 
-GPU_API_PRE void GPU_API_POST red2Crash(const char * error, const char * functionName, RedHandleGpu optionalGpuHandle, const char * optionalFile, int optionalLine) {
+REDGPU_2_USER_DECLSPEC void REDGPU_2_USER_API red2Crash(const char * error, const char * functionName, RedHandleGpu optionalGpuHandle, const char * optionalFile, int optionalLine) {
   char optionalLineStr[4096] = {0};
   red32IntToChars(optionalLine, optionalLineStr);
 
