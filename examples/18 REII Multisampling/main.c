@@ -7,6 +7,8 @@ gcc $@ main.c ../../vkfast.c "../../extra/vkFast Extensions/REII/vkfast_ext_reii
 exit
 #endif
 
+// cl main.c /std:c11 /link ..\..\libs\vkfast.lib
+
 #include "../../vkfast.h"
 #include "../../extra/vkFast Extensions/REII/vkfast_ext_reii.h"
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
