@@ -338,6 +338,9 @@ int main() {
 
   VfeReBARMallocShared imgui_fontAtlasUploadScratchHandles = {0};
   void * imgui_fontAtlasUploadScratchPtr = vfeReBARMallocShared(ctx, 32/*mb*/ * 1024 * 1024, &imgui_fontAtlasUploadScratchHandles);
+  CtUniStack imgui_fontAtlasUploadScratchStack = {0};
+  imgui_fontAtlasUploadScratchStack.base          = (void*)imgui_fontAtlasUploadScratchPtr;
+  imgui_fontAtlasUploadScratchStack.bytesCountMax = imgui_fontAtlasUploadScratchHandles.bytesCount;
 
   VfeReBARMallocShared imgui_dynamicMeshPositionHandles = {0};
   volatile ReiiVec4 * imgui_dynamicMeshPositionPtr = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 32/*mb*/ * 1024 * 1024, &imgui_dynamicMeshPositionHandles);
@@ -356,13 +359,9 @@ int main() {
     window, window,
     context, ctx,
     fontAtlasTextureMemory, imgui_fontAtlasTextureMemory,
-    fontAtlasScratchBufferStorageRaw, imgui_fontAtlasUploadScratchHandles.storageRaw,
-    fontAtlasScratchBufferPtr, imgui_fontAtlasUploadScratchPtr,
-    fontAtlasScratchBufferPtrMaxBytesCount, imgui_fontAtlasUploadScratchHandles.bytesCount,
+    fontAtlasScratchBufferStack, imgui_fontAtlasUploadScratchStack,
     maxNewBindingsSetsCount, 100,
-    dynamicMeshPositionStorageRaw, imgui_dynamicMeshPositionHandles.storageRaw,
     dynamicMeshPositionStack, imgui_dynamicMeshPositionStack,
-    dynamicMeshColorStorageRaw, imgui_dynamicMeshColorHandles.storageRaw,
     dynamicMeshColorStack, imgui_dynamicMeshColorStack,
     mutableOutputsArrayMaxCapacity, 100,
     mutableOutputsArray, imgui_mutableOutputsArray,

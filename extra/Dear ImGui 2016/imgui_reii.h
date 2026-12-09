@@ -4,6 +4,7 @@
 #if defined(VKFAST_EXTRA_INCLUDED_GLFW3_TO_SDL3)
   #include "../GLFW3 to SDL3/vkfast_extra_glfw3_to_sdl3.h"
 #endif
+#include "..\..\extra\ct_universal_stack\ct_universal_stack.h"
 
 typedef enum ImguiKey {
   IMGUI_KEY_TAB,
@@ -207,17 +208,13 @@ typedef struct ImguiState {
   gpu_handle_context_t    gpuContext;
   ReiiMeshState           gpuMeshState;
   ReiiHandleTextureMemory gpuFontAtlasTextureMemory;
-  RedStructMemberArray    gpuFontAtlasScratchBufferStorageRaw;
-  void *                  gpuFontAtlasScratchBufferPtr;
-  uint64_t                gpuFontAtlasScratchBufferPtrMaxBytesCount;
+  CtUniStack              gpuFontAtlasScratchBufferStack;
   ReiiHandleTexture       gpuFontAtlas;
   RedHandleSampler        gpuSampler;
   uint64_t                gpuBatch;
   ReiiHandleCommandList   gpuCommandList;
   uint64_t                gpuMaxNewBindingsSetsCount;
-  RedStructMemberArray    gpuDynamicMeshPositionStorageRaw;
   CtUniStack              gpuDynamicMeshPositionStack;
-  RedStructMemberArray    gpuDynamicMeshColorStorageRaw;
   CtUniStack              gpuDynamicMeshColorStack;
   Red2Output *            gpuMutableOutputsArray;
   ReiiHandleTexture *     gpuOutputTexture;
@@ -240,19 +237,6 @@ static ImVec4 imguiUnpackUnorm4x8(unsigned p) {
   color.z = ((p & 0x00FF0000) >> 16) / 255.f;
   color.w = ((p & 0xFF000000) >> 24) / 255.f;
   return color;
-}
-
-static CtUniStack imguiOffsetStorageRaw(RedStructMemberArray * storageRaw, CtUniStack * storageRawStack, uint64_t bytesOffset, const char * optionalFile, int optionalLine) {
-  REDGPU_2_EXPECTFL(bytesOffset <= storageRaw->arrayRangeBytesCount);
-
-  storageRaw->arrayRangeBytesFirst += bytesOffset;
-  storageRaw->arrayRangeBytesCount -= bytesOffset;
-
-  CtUniStack stackOffsettedView = {0};
-  // NOTE(Constantine): storageRawStack must be of size storageRaw->arrayRangeBytesCount.
-  ctUniStackViewFL(storageRawStack, bytesOffset, storageRaw->arrayRangeBytesCount, &stackOffsettedView, optionalFile, optionalLine);
-
-  return stackOffsettedView;
 }
 
 void imguiRenderDrawList(ImguiDrawData * drawData) {
@@ -281,8 +265,6 @@ void imguiRenderDrawList(ImguiDrawData * drawData) {
   reiiCommandSetViewportEx(globalImguiState->gpuContext, list, 0, 0, windowWidth, windowHeight, 0, 1);
   reiiCommandMeshSetState(globalImguiState->gpuContext, list, &globalImguiState->gpuMeshState, NULL);
   reiiCommandBindSamplers(globalImguiState->gpuContext, list, 1, &globalImguiState->gpuSampler);
-  uint64_t meshPosPtrOffset = 0;
-  uint64_t meshColPtrOffset = 0;
   for (int commandListIndex = 0; commandListIndex < drawData->commandListsCount; commandListIndex += 1) {
     struct ImDrawList * commandList     = drawData->commandLists[commandListIndex];
     ImguiDrawVertex   * pointerVertices = (ImguiDrawVertex *)((void *)ImDrawList_GetVertexPtr(commandList, 0));
@@ -623,13 +605,9 @@ npf(static void, imguiInit,
   GLFWwindow *            ,window,
   gpu_handle_context_t    ,context,
   ReiiHandleTextureMemory ,fontAtlasTextureMemory,
-  RedStructMemberArray    ,fontAtlasScratchBufferStorageRaw,
-  void *                  ,fontAtlasScratchBufferPtr,
-  uint64_t                ,fontAtlasScratchBufferPtrMaxBytesCount,
+  CtUniStack              ,fontAtlasScratchBufferStack,
   uint64_t                ,maxNewBindingsSetsCount,
-  RedStructMemberArray    ,dynamicMeshPositionStorageRaw,
   CtUniStack              ,dynamicMeshPositionStack,
-  RedStructMemberArray    ,dynamicMeshColorStorageRaw,
   CtUniStack              ,dynamicMeshColorStack,
   uint64_t                ,mutableOutputsArrayMaxCapacity,
   Red2Output *            ,mutableOutputsArray,
@@ -650,13 +628,10 @@ npf(static void, imguiInit,
 
   ImguiIO * io = (ImguiIO *)igGetIO();
 
-  REDGPU_2_EXPECTFL(fontAtlasScratchBufferStorageRaw.array != NULL);
-  REDGPU_2_EXPECTFL(fontAtlasScratchBufferPtr != NULL);
-  REDGPU_2_EXPECTFL(fontAtlasScratchBufferPtrMaxBytesCount > 0);
-  REDGPU_2_EXPECTFL(dynamicMeshPositionStorageRaw.array != NULL);
+  REDGPU_2_EXPECTFL(fontAtlasScratchBufferStack.base != NULL);
+  REDGPU_2_EXPECTFL(fontAtlasScratchBufferStack.bytesCountMax > 0);
   REDGPU_2_EXPECTFL(dynamicMeshPositionStack.base != NULL);
   REDGPU_2_EXPECTFL(dynamicMeshPositionStack.bytesCountMax > 0);
-  REDGPU_2_EXPECTFL(dynamicMeshColorStorageRaw.array != NULL);
   REDGPU_2_EXPECTFL(dynamicMeshColorStack.base != NULL);
   REDGPU_2_EXPECTFL(dynamicMeshColorStack.bytesCountMax > 0);
 
