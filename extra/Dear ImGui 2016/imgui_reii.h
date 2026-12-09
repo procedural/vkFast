@@ -208,13 +208,16 @@ typedef struct ImguiState {
   gpu_handle_context_t    gpuContext;
   ReiiMeshState           gpuMeshState;
   ReiiHandleTextureMemory gpuFontAtlasTextureMemory;
+  VfeReBARMallocShared *  gpuFontAtlasScratchBufferHandles;
   CtUniStack              gpuFontAtlasScratchBufferStack;
   ReiiHandleTexture       gpuFontAtlas;
   RedHandleSampler        gpuSampler;
   uint64_t                gpuBatch;
   ReiiHandleCommandList   gpuCommandList;
   uint64_t                gpuMaxNewBindingsSetsCount;
+  VfeReBARMallocShared *  gpuDynamicMeshPositionHandles;
   CtUniStack              gpuDynamicMeshPositionStack;
+  VfeReBARMallocShared *  gpuDynamicMeshColorHandles;
   CtUniStack              gpuDynamicMeshColorStack;
   Red2Output *            gpuMutableOutputsArray;
   ReiiHandleTexture *     gpuOutputTexture;
@@ -265,6 +268,8 @@ void imguiRenderDrawList(ImguiDrawData * drawData) {
   reiiCommandSetViewportEx(globalImguiState->gpuContext, list, 0, 0, windowWidth, windowHeight, 0, 1);
   reiiCommandMeshSetState(globalImguiState->gpuContext, list, &globalImguiState->gpuMeshState, NULL);
   reiiCommandBindSamplers(globalImguiState->gpuContext, list, 1, &globalImguiState->gpuSampler);
+  CtUniStack meshPosStack = globalImguiState->gpuDynamicMeshPositionStack;
+  CtUniStack meshColStack = globalImguiState->gpuDynamicMeshColorStack;
   for (int commandListIndex = 0; commandListIndex < drawData->commandListsCount; commandListIndex += 1) {
     struct ImDrawList * commandList     = drawData->commandLists[commandListIndex];
     ImguiDrawVertex   * pointerVertices = (ImguiDrawVertex *)((void *)ImDrawList_GetVertexPtr(commandList, 0));
@@ -302,12 +307,46 @@ void imguiRenderDrawList(ImguiDrawData * drawData) {
         slots[2].count           = 1;
         slots[2].visibleToStages = RED_VISIBLE_TO_STAGE_BITFLAG_FRAGMENT;
         reiiCommandBindNewBindingsSet(globalImguiState->gpuContext, list, countof(slots), slots);
-        RedStructMemberArray meshPosStorageRawOffsetted = globalImguiState->gpuDynamicMeshPositionStorageRaw;
-        RedStructMemberArray meshColStorageRawOffsetted = globalImguiState->gpuDynamicMeshColorStorageRaw;
-        CtUniStack meshPosStack = imguiOffsetStorageRaw(&meshPosStorageRawOffsetted, &globalImguiState->gpuDynamicMeshPositionStack, meshPosPtrOffset, __FILE__, __LINE__);
-        CtUniStack meshColStack = imguiOffsetStorageRaw(&meshColStorageRawOffsetted, &globalImguiState->gpuDynamicMeshColorStack, meshColPtrOffset, __FILE__, __LINE__);
-        reiiCommandBindStorageRaw(globalImguiState->gpuContext, list, 0, 1, &meshPosStorageRawOffsetted);
-        reiiCommandBindStorageRaw(globalImguiState->gpuContext, list, 1, 1, &meshColStorageRawOffsetted);
+        {
+          CtUniStack * stack = &meshPosStack;
+
+          unsigned char * newBase = stack->base + stack->bytesCountTaken;
+          stack->base            = newBase;
+          stack->bytesCountMax  -= stack->bytesCountTaken;
+          stack->bytesCountTaken = 0;
+        }
+        {
+          CtUniStack * stack = &meshColStack;
+
+          unsigned char * newBase = stack->base + stack->bytesCountTaken;
+          stack->base            = newBase;
+          stack->bytesCountMax  -= stack->bytesCountTaken;
+          stack->bytesCountTaken = 0;
+        }
+        {
+          // 64 byte offset for Intel GPUs
+          CtUniStack * stack = &meshPosStack;
+
+          uint64_t offset = REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY((uint64_t)(void *)stack->base, 64);
+          REDGPU_2_EXPECTFL(stack->bytesCountMax >= offset);
+          stack->base          += offset;
+          stack->bytesCountMax -= offset;
+        }
+        {
+          // 64 byte offset for Intel GPUs
+          CtUniStack * stack = &meshColStack;
+
+          uint64_t offset = REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY((uint64_t)(void *)stack->base, 64);
+          REDGPU_2_EXPECTFL(stack->bytesCountMax >= offset);
+          stack->base          += offset;
+          stack->bytesCountMax -= offset;
+        }
+        RedStructMemberArray meshPosStorageRaw = {0};
+        RedStructMemberArray meshColStorageRaw = {0};
+        vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuDynamicMeshPositionHandles, meshPosStack.base, -1, &meshPosStorageRaw, FF, LL);
+        vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuDynamicMeshColorHandles, meshColStack.base, -1, &meshColStorageRaw, FF, LL);
+        reiiCommandBindStorageRaw(globalImguiState->gpuContext, list, 0, 1, &meshPosStorageRaw);
+        reiiCommandBindStorageRaw(globalImguiState->gpuContext, list, 1, 1, &meshColStorageRaw);
         RedStructMemberTexture texture = {0};
         texture.sampler = NULL;
         texture.texture = textureToBind->texture;
@@ -328,7 +367,6 @@ void imguiRenderDrawList(ImguiDrawData * drawData) {
           meshPos->y = positionY;
           meshPos->z = pointerVertices[index].uv.x;
           meshPos->w = pointerVertices[index].uv.y;
-          meshPosPtrOffset += 1 * sizeof(ReiiVec4);
 
           ImVec4 color = imguiUnpackUnorm4x8(pointerVertices[index].color);
 
@@ -337,7 +375,6 @@ void imguiRenderDrawList(ImguiDrawData * drawData) {
           meshCol->g = color.y;
           meshCol->b = color.z;
           meshCol->a = color.w;
-          meshColPtrOffset += 1 * sizeof(ReiiVec4);
         }
         reiiCommandMeshLaunchThreads(globalImguiState->gpuContext, list, 0, command->elementsCount, 0, 1);
         reiiCommandRenderTargetEnd(globalImguiState->gpuContext, list);
@@ -430,11 +467,12 @@ static void imguiCreateFontTexture() {
   reiiCreateTextureFromTextureMemory(globalImguiState->gpuContext, &globalImguiState->gpuFontAtlasTextureMemory, REII_TEXTURE_BINDING_2D, &globalImguiState->gpuFontAtlas);
   reiiTextureSetStateMipmap(globalImguiState->gpuContext, REII_TEXTURE_BINDING_2D, &globalImguiState->gpuFontAtlas, 0);
   reiiTextureSetStateMipmapLevelsCount(globalImguiState->gpuContext, REII_TEXTURE_BINDING_2D, &globalImguiState->gpuFontAtlas, 1);
-  REDGPU_2_EXPECTFL(globalImguiState->gpuFontAtlasScratchBufferPtrMaxBytesCount                >= (width * height * bpp));
-  REDGPU_2_EXPECTFL(globalImguiState->gpuFontAtlasScratchBufferStorageRaw.arrayRangeBytesCount >= (width * height * bpp));
-  memcpy(globalImguiState->gpuFontAtlasScratchBufferPtr, data, width * height * bpp);
+  REDGPU_2_EXPECTFL(globalImguiState->gpuFontAtlasScratchBufferStack.bytesCountMax >= (width * height * bpp));
+  memcpy(globalImguiState->gpuFontAtlasScratchBufferStack.base, data, width * height * bpp);
+  RedStructMemberArray fontAtlasScratchBufferStorageRaw = {0};
+  vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuFontAtlasScratchBufferHandles, NULL, -1, &fontAtlasScratchBufferStorageRaw, FF, LL);
   unsigned array65536[1] = {65536};
-  reiiTextureDefineAndCopyFromCpu(globalImguiState->gpuContext, REII_TEXTURE_BINDING_2D, &globalImguiState->gpuFontAtlas, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, width, height, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, &globalImguiState->gpuFontAtlasScratchBufferStorageRaw, 1, globalImguiState->gpuThread, array65536);
+  reiiTextureDefineAndCopyFromCpu(globalImguiState->gpuContext, REII_TEXTURE_BINDING_2D, &globalImguiState->gpuFontAtlas, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, width, height, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, &fontAtlasScratchBufferStorageRaw, 1, globalImguiState->gpuThread, array65536);
 
   ImFontAtlas_SetTexID(io->fonts, (void *)(intptr_t)&globalImguiState->gpuFontAtlas);
 }
@@ -605,9 +643,12 @@ npf(static void, imguiInit,
   GLFWwindow *            ,window,
   gpu_handle_context_t    ,context,
   ReiiHandleTextureMemory ,fontAtlasTextureMemory,
+  VfeReBARMallocShared *  ,fontAtlasScratchBufferHandles,
   CtUniStack              ,fontAtlasScratchBufferStack,
   uint64_t                ,maxNewBindingsSetsCount,
+  VfeReBARMallocShared *  ,dynamicMeshPositionHandles,
   CtUniStack              ,dynamicMeshPositionStack,
+  VfeReBARMallocShared *  ,dynamicMeshColorHandles,
   CtUniStack              ,dynamicMeshColorStack,
   uint64_t                ,mutableOutputsArrayMaxCapacity,
   Red2Output *            ,mutableOutputsArray,
@@ -617,10 +658,10 @@ npf(static void, imguiInit,
   RedHandleQueue          ,optionalQueue
 )
 {
-  const int REII_DEAR_IMGUI_2016_REQUIRED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT = 4;
+  const int REII_DEAR_IMGUI_2016_REQUIRED_MAX_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT = 64;
   {
     vf_handle_context_t * ctx = (vf_handle_context_t *)context;
-    REDGPU_2_EXPECTFL(ctx->gpuInfo->minArrayRORWStructMemberRangeBytesAlignment == REII_DEAR_IMGUI_2016_REQUIRED_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT || !"REII Dear ImGui 2016 requires a certain GPU struct member binding alignment for reiiCommandBindStorageRaw() calls to work as expected.");
+    REDGPU_2_EXPECTFL(ctx->gpuInfo->minArrayRORWStructMemberRangeBytesAlignment <= REII_DEAR_IMGUI_2016_REQUIRED_MAX_GPU_STRUCT_MEMBER_BINDING_ALIGNMENT || !"REII Dear ImGui 2016 requires a certain max GPU struct member binding alignment for reiiCommandBindStorageRaw() calls to work as expected.");
     // NOTE(Constantine):
     // For Intel GPUs on Windows that have gpuInfo->minArrayRORWStructMemberRangeBytesAlignment == 64,
     // I can later add commits to push empty values to vertex data universal stacks to align as needed.
@@ -638,14 +679,13 @@ npf(static void, imguiInit,
   globalImguiState->window                                    = window;
   globalImguiState->gpuContext                                = context;
   globalImguiState->gpuFontAtlasTextureMemory                 = fontAtlasTextureMemory;
-  globalImguiState->gpuFontAtlasScratchBufferStorageRaw       = fontAtlasScratchBufferStorageRaw;
-  globalImguiState->gpuFontAtlasScratchBufferPtr              = fontAtlasScratchBufferPtr;
-  globalImguiState->gpuFontAtlasScratchBufferPtrMaxBytesCount = fontAtlasScratchBufferPtrMaxBytesCount;
+  globalImguiState->gpuFontAtlasScratchBufferHandles          = fontAtlasScratchBufferHandles;
+  globalImguiState->gpuFontAtlasScratchBufferStack            = fontAtlasScratchBufferStack;
   globalImguiState->gpuMaxNewBindingsSetsCount                = maxNewBindingsSetsCount;
-  globalImguiState->gpuDynamicMeshPositionStorageRaw          = dynamicMeshPositionStorageRaw; // NOTE(Constantine): A copy of the raw storage struct.
-  globalImguiState->gpuDynamicMeshPositionStack               = dynamicMeshPositionStack;      // NOTE(Constantine): A copy of the stack struct, stack resets are local to imgui.
-  globalImguiState->gpuDynamicMeshColorStorageRaw             = dynamicMeshColorStorageRaw;    // NOTE(Constantine): A copy of the raw storage struct.
-  globalImguiState->gpuDynamicMeshColorStack                  = dynamicMeshColorStack;         // NOTE(Constantine): A copy of the stack struct, stack resets are local to imgui.
+  globalImguiState->gpuDynamicMeshPositionHandles             = dynamicMeshPositionHandles;
+  globalImguiState->gpuDynamicMeshPositionStack               = dynamicMeshPositionStack;
+  globalImguiState->gpuDynamicMeshColorHandles                = dynamicMeshColorHandles;
+  globalImguiState->gpuDynamicMeshColorStack                  = dynamicMeshColorStack;
   globalImguiState->gpuMutableOutputsArray                    = mutableOutputsArray;
   globalImguiState->gpuOutputTexture                          = outputTexture;
   globalImguiState->gpuThread                                 = gpuThread;
