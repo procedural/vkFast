@@ -1,10 +1,10 @@
 set -x
 mkdir -p libs
 rm -f libs/*
-gcc -shared -fPIC -fvisibility=hidden $@ -DALL_API_NON_STATIC -DCT_UNISTACK_API_PRE='__attribute__((visibility("default")))' -DCT_UNISTACK_API_POST='' -DCT_UNISTACK_IMPLEMENTATION "extra/ct_universal_stack/ct_universal_stack.c" -o libs/libct_universal_stack.so
+gcc -shared -fPIC -fvisibility=hidden $@ -DALL_API_NON_STATIC -DCT_UNISTACK_API_PRE='__attribute__((visibility("default")))' -DCT_UNISTACK_API_POST='' "extra/ct_universal_stack/ct_universal_stack.c" -o libs/libct_universal_stack.so
 gcc -shared -fPIC -fvisibility=hidden $@ /home/linuxbrew/RedGpuSDK/redgpu.c -o libs/libredgpu-330310ec3.so
 gcc -shared -fPIC -fvisibility=hidden $@ /home/linuxbrew/RedGpuSDK/redgpu_2.c /home/linuxbrew/RedGpuSDK/redgpu_32.c -o libs/libredgpu2-64b3e5665.so
 gcc -shared -fPIC -fvisibility=hidden $@ vkfast.c -o libs/libvkfast.so
-gcc -shared -fPIC -fvisibility=hidden $@ -DALL_API_NON_STATIC -DVFE_REBAR_API_PRE='__attribute__((visibility("default")))' -DVFE_REBAR_API_POST='' -DVFE_REBAR_IMPLEMENTATION "extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.c" -o libs/libvkfast_ext_rebar.so
+gcc -shared -fPIC -fvisibility=hidden $@ -DALL_API_NON_STATIC -DVFE_REBAR_API_PRE='__attribute__((visibility("default")))' -DVFE_REBAR_API_POST='' "extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.c" -o libs/libvkfast_ext_rebar.so
 gcc -shared -fPIC -fvisibility=hidden $@ "extra/vkFast Extensions/REII/vkfast_ext_reii.c" -o libs/libvkfast_ext_reii.so
 g++ -shared -fPIC -fvisibility=hidden $@ "extra/Dear ImGui 2016/imgui_megafile.cpp" -o libs/libimgui-cb7e1c18b.so
