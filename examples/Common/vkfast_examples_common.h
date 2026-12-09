@@ -10,8 +10,14 @@
 #include <limits.h> // For INT_MAX
 
 #if defined(_WIN32)
-  #include <shellscalingapi.h>   // For SetProcessDpiAwareness
   #pragma comment(lib, "shcore") // For SetProcessDpiAwareness
+  //#include <shellscalingapi.h> // For SetProcessDpiAwareness
+  #if defined(__MINGW32__)
+    int SetProcessDPIAware();
+  #elif defined(_WIN32)
+    long SetProcessDpiAwareness(int value);
+  #endif
+  #define PROCESS_PER_MONITOR_DPI_AWARE 2
 #endif
 
 #ifndef VKFAST_EXAMPLES_COMMON_INCLUDE_GLM // NOTE(Constantine)(20 Sep, 2026): GLM defines its own countof().
@@ -23,7 +29,10 @@
 
 #if defined(_MSC_VER) && defined(_DEBUG)
   #define _CRTDBG_MAP_ALLOC
-  #include <crtdbg.h>
+  //#include <crtdbg.h> // For _CrtSetDbgFlag
+  int _CrtSetDbgFlag(int _NewFlag);
+  #define _CRTDBG_ALLOC_MEM_DF  0x01 // Turn on debug allocation
+  #define _CRTDBG_LEAK_CHECK_DF 0x20 // Leak check at program exit
 #endif
 
 typedef struct ReiiRgba8 {
