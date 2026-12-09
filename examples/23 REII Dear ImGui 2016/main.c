@@ -176,7 +176,7 @@ int main() {
   reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 4);
   reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0);
   reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 1);
-  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0, REII_TEXTURE_TEXEL_FORMAT_DS, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_DS, REII_TEXTURE_TEXEL_TYPE_FLOAT, 4, NULL, 1, &gpu_thread, array65536);
+  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0, REII_TEXTURE_TEXEL_FORMAT_DS, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_DS, REII_TEXTURE_TEXEL_TYPE_FLOAT, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
   ReiiHandleTextureMemory outputTexMemory = {0};
   reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_OUTPUT_COLOR, (288/*mb*/ * 1024 * 1024), &outputTexMemory);
@@ -185,7 +185,7 @@ int main() {
   reiiCreateTextureFromTextureMemory(ctx, &outputTexMemory, REII_TEXTURE_BINDING_2D, &houtputtex);
   reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0);
   reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputtex, 1);
-  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
   ReiiHandleTextureMemory outputMSTexMemory = {0};
   reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_OUTPUT_COLOR_MSAA, (288/*mb*/ * 1024 * 1024), &outputMSTexMemory);
@@ -195,7 +195,7 @@ int main() {
   reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 4);
   reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0);
   reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 1);
-  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
   typedef struct {
     unsigned char r, g, b, a;
@@ -294,7 +294,7 @@ int main() {
   RedHandleSampler sampler = reiiCreateSampler(ctx, NULL, REII_SAMPLER_FILTERING_NEAREST, REII_SAMPLER_FILTERING_NEAREST, REII_SAMPLER_BEHAVIOR_OUTSIDE_TEXTURE_COORDINATE_REPEAT, REII_SAMPLER_BEHAVIOR_OUTSIDE_TEXTURE_COORDINATE_REPEAT, 1);
 
   ReiiHandleTextureMemory texturesMemory = {0};
-  reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_GENERAL, (64/*mb*/ * 1024 * 1024), &texturesMemory);
+  reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_GENERAL, (16/*mb*/ * 1024 * 1024), &texturesMemory);
 
   ReiiHandleTexture htexture1Handle = {0};
   ReiiHandleTexture * texture1Handle = &htexture1Handle;
@@ -311,7 +311,7 @@ int main() {
     REII_TEXTURE_TEXEL_TYPE_U8,
     4,
     &textureUploadScratchHandles.storageRaw,
-    1, &gpu_thread, array65536
+    1, &gpu_thread, array65536, FF, LL
   );
 
   ReiiHandleTexture htexture2Handle = {0};
@@ -329,42 +329,38 @@ int main() {
     REII_TEXTURE_TEXEL_TYPE_U8,
     4,
     &textureUploadScratchHandles.storageRaw,
-    1, &gpu_thread, array65536
+    1, &gpu_thread, array65536, FF, LL
   );
 
   // Dear ImGui 2016
   ReiiHandleTextureMemory imgui_fontAtlasTextureMemory = {0};
   reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_GENERAL, 32/*mb*/ * 1024 * 1024, &imgui_fontAtlasTextureMemory);
 
-  VfeReBARMallocShared imgui_fontAtlasUploadScratchHandles = {0};
-  void * imgui_fontAtlasUploadScratchPtr = vfeReBARMallocShared(ctx, 32/*mb*/ * 1024 * 1024, &imgui_fontAtlasUploadScratchHandles);
+  VfeReBARMallocShared imgui_dynamicMemoryHandles = {0};
+  void * imgui_dynamicMemoryPtr = vfeReBARMallocShared(ctx, 64/*mb*/ * 1024 * 1024, &imgui_dynamicMemoryHandles);
+
+  CtUniStack imgui_dynamicMemoryStack = {0};
+  imgui_dynamicMemoryStack.base          = (void*)imgui_dynamicMemoryPtr;
+  imgui_dynamicMemoryStack.bytesCountMax = imgui_dynamicMemoryHandles.bytesCount;
+
+  CtUniStack imgui_dynamicMeshPositionStack    = {0};
+  CtUniStack imgui_dynamicMeshColorStack       = {0};
   CtUniStack imgui_fontAtlasUploadScratchStack = {0};
-  imgui_fontAtlasUploadScratchStack.base          = (void*)imgui_fontAtlasUploadScratchPtr;
-  imgui_fontAtlasUploadScratchStack.bytesCountMax = imgui_fontAtlasUploadScratchHandles.bytesCount;
-
-  VfeReBARMallocShared imgui_dynamicMeshPositionHandles = {0};
-  volatile ReiiVec4 * imgui_dynamicMeshPositionPtr = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 32/*mb*/ * 1024 * 1024, &imgui_dynamicMeshPositionHandles);
-  CtUniStack imgui_dynamicMeshPositionStack = {0};
-  imgui_dynamicMeshPositionStack.base          = (void *)imgui_dynamicMeshPositionPtr;
-  imgui_dynamicMeshPositionStack.bytesCountMax = imgui_dynamicMeshPositionHandles.bytesCount;
-
-  VfeReBARMallocShared imgui_dynamicMeshColorHandles = {0};
-  volatile ReiiVec4 * imgui_dynamicMeshColorPtr = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, 32/*mb*/ * 1024 * 1024, &imgui_dynamicMeshColorHandles);
-  CtUniStack imgui_dynamicMeshColorStack = {0};
-  imgui_dynamicMeshColorStack.base          = (void *)imgui_dynamicMeshColorPtr;
-  imgui_dynamicMeshColorStack.bytesCountMax = imgui_dynamicMeshColorHandles.bytesCount;
+  ctUniStackViewAndAdvanceFL(&imgui_dynamicMemoryStack, 16/*mb*/ * 1024 * 1024, &imgui_dynamicMeshPositionStack, FF, LL);
+  ctUniStackViewAndAdvanceFL(&imgui_dynamicMemoryStack, 16/*mb*/ * 1024 * 1024, &imgui_dynamicMeshColorStack, FF, LL);
+  ctUniStackViewAndAdvanceFL(&imgui_dynamicMemoryStack, 32/*mb*/ * 1024 * 1024, &imgui_fontAtlasUploadScratchStack, FF, LL);
 
   Red2Output imgui_mutableOutputsArray[100] = {0}; // NOTE(Constantine): Maybe need more?
   np(imguiInit,
     window, window,
     context, ctx,
     fontAtlasTextureMemory, imgui_fontAtlasTextureMemory,
-    fontAtlasScratchBufferHandles, &imgui_fontAtlasUploadScratchHandles,
+    fontAtlasScratchBufferHandles, &imgui_dynamicMemoryHandles,
     fontAtlasScratchBufferStack, imgui_fontAtlasUploadScratchStack,
     maxNewBindingsSetsCount, 100,
-    dynamicMeshPositionHandles, &imgui_dynamicMeshPositionHandles,
+    dynamicMeshPositionHandles, &imgui_dynamicMemoryHandles,
     dynamicMeshPositionStack, imgui_dynamicMeshPositionStack,
-    dynamicMeshColorHandles, &imgui_dynamicMeshColorHandles,
+    dynamicMeshColorHandles, &imgui_dynamicMemoryHandles,
     dynamicMeshColorStack, imgui_dynamicMeshColorStack,
     mutableOutputsArrayMaxCapacity, 100,
     mutableOutputsArray, imgui_mutableOutputsArray,
@@ -487,18 +483,18 @@ int main() {
         reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 4);
         reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0);
         reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 1);
-        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0, REII_TEXTURE_TEXEL_FORMAT_DS, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_DS, REII_TEXTURE_TEXEL_TYPE_FLOAT, 4, NULL, 1, &gpu_thread, array65536);
+        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0, REII_TEXTURE_TEXEL_FORMAT_DS, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_DS, REII_TEXTURE_TEXEL_TYPE_FLOAT, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
         reiiCreateTextureFromTextureMemory(ctx, &outputTexMemory, REII_TEXTURE_BINDING_2D, &houtputtex);
         reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0);
         reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputtex, 1);
-        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
         reiiCreateTextureFromTextureMemory(ctx, &outputMSTexMemory, REII_TEXTURE_BINDING_2D, &houtputmstex);
         reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 4);
         reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0);
         reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 1);
-        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
       }
 
       previous_window_w = window_w;
@@ -713,9 +709,7 @@ int main() {
   vfIdDestroy(countof(ids), ids, FF, LL);
   vfeReBARFreeShared(ctx, &meshVertexHandles);
   vfeReBARFreeShared(ctx, &textureUploadScratchHandles);
-  vfeReBARFreeShared(ctx, &imgui_fontAtlasUploadScratchHandles);
-  vfeReBARFreeShared(ctx, &imgui_dynamicMeshPositionHandles);
-  vfeReBARFreeShared(ctx, &imgui_dynamicMeshColorHandles);
+  vfeReBARFreeShared(ctx, &imgui_dynamicMemoryHandles);
   vfContextDeinit(ctx, FF, LL);
   glfwTerminate();
 }
