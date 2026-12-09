@@ -73,7 +73,7 @@ int main() {
 #endif
 
   gpu_handle_context_t ctx = vfContextInit(1, NULL, FF, LL);
-  //REDGPU_2_EXPECTFL(vfeReBARGetMaxMallocSharedSize(ctx) >= (4ULL * 1024*1024*1024 - 1));
+  //REDGPU_2_EXPECTFL(vfeReBARGetMaxStorageRawRange(ctx) >= (4ULL * 1024*1024*1024 - 1));
   vfWindowFullscreen(ctx, window_handle, "[vkFast] GLFW Test", 700, 700, 0, RED_PRESENT_VSYNC_MODE_ON, FF, LL);
 
   const unsigned array65536[2] = {65536, 65536};
