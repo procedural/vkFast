@@ -292,21 +292,7 @@ void imguiRenderDrawList(ImguiDrawData * drawData) {
           continue;
         }
         reiiCommandSetScissor(globalImguiState->gpuContext, list, clip_min.x, clip_min.y, clip_max.x - clip_min.x, clip_max.y - clip_min.y);
-        ReiiHandleTexture * textureToBind = (ReiiHandleTexture *)(intptr_t)command->data;
-        RedStructDeclarationMember slots[3] = {0};
-        slots[0].slot            = 0;
-        slots[0].type            = RED_STRUCT_MEMBER_TYPE_ARRAY_RO_RW;
-        slots[0].count           = 1;
-        slots[0].visibleToStages = RED_VISIBLE_TO_STAGE_BITFLAG_VERTEX;
-        slots[1].slot            = 1;
-        slots[1].type            = RED_STRUCT_MEMBER_TYPE_ARRAY_RO_RW;
-        slots[1].count           = 1;
-        slots[1].visibleToStages = RED_VISIBLE_TO_STAGE_BITFLAG_VERTEX;
-        slots[2].slot            = 2;
-        slots[2].type            = RED_STRUCT_MEMBER_TYPE_TEXTURE_RO;
-        slots[2].count           = 1;
-        slots[2].visibleToStages = RED_VISIBLE_TO_STAGE_BITFLAG_FRAGMENT;
-        reiiCommandBindNewBindingsSet(globalImguiState->gpuContext, list, countof(slots), slots);
+
         {
           CtUniStack * stack = &meshPosStack;
 
@@ -347,19 +333,7 @@ void imguiRenderDrawList(ImguiDrawData * drawData) {
           stack->base          += offset;
           stack->bytesCountMax -= offset;
         }
-        RedStructMemberArray meshPosStorageRaw = {0};
-        RedStructMemberArray meshColStorageRaw = {0};
-        vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuDynamicMeshPositionHandles, meshPosStack.base, -1, &meshPosStorageRaw, FF, LL);
-        vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuDynamicMeshColorHandles, meshColStack.base, -1, &meshColStorageRaw, FF, LL);
-        reiiCommandBindStorageRaw(globalImguiState->gpuContext, list, 0, 1, &meshPosStorageRaw);
-        reiiCommandBindStorageRaw(globalImguiState->gpuContext, list, 1, 1, &meshColStorageRaw);
-        RedStructMemberTexture texture = {0};
-        texture.sampler = NULL;
-        texture.texture = textureToBind->texture;
-        texture.setTo1  = 1;
-        reiiCommandBindTextureRO(globalImguiState->gpuContext, list, 2, 1, &texture);
-        reiiCommandBindNewBindingsEnd(globalImguiState->gpuContext, list);
-        reiiCommandRenderTargetSet(globalImguiState->gpuContext, list, NULL, globalImguiState->gpuOutputTexture, globalImguiState->gpuOutputTexture->texture);
+
         for (unsigned i = 0; i < command->elementsCount; i += 1) {
           unsigned index = pointerIndices[i];
 
@@ -382,6 +356,37 @@ void imguiRenderDrawList(ImguiDrawData * drawData) {
           meshCol->b = color.z;
           meshCol->a = color.w;
         }
+
+        RedStructMemberArray meshPosStorageRaw = {0};
+        RedStructMemberArray meshColStorageRaw = {0};
+        vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuDynamicMeshPositionHandles, meshPosStack.base, meshPosStack.bytesCountTaken, &meshPosStorageRaw, FF, LL);
+        vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuDynamicMeshColorHandles, meshColStack.base, meshColStack.bytesCountTaken, &meshColStorageRaw, FF, LL);
+        
+        ReiiHandleTexture * textureToBind = (ReiiHandleTexture *)(intptr_t)command->data;
+
+        RedStructDeclarationMember slots[3] = {0};
+        slots[0].slot            = 0;
+        slots[0].type            = RED_STRUCT_MEMBER_TYPE_ARRAY_RO_RW;
+        slots[0].count           = 1;
+        slots[0].visibleToStages = RED_VISIBLE_TO_STAGE_BITFLAG_VERTEX;
+        slots[1].slot            = 1;
+        slots[1].type            = RED_STRUCT_MEMBER_TYPE_ARRAY_RO_RW;
+        slots[1].count           = 1;
+        slots[1].visibleToStages = RED_VISIBLE_TO_STAGE_BITFLAG_VERTEX;
+        slots[2].slot            = 2;
+        slots[2].type            = RED_STRUCT_MEMBER_TYPE_TEXTURE_RO;
+        slots[2].count           = 1;
+        slots[2].visibleToStages = RED_VISIBLE_TO_STAGE_BITFLAG_FRAGMENT;
+        reiiCommandBindNewBindingsSet(globalImguiState->gpuContext, list, countof(slots), slots);
+        reiiCommandBindStorageRaw(globalImguiState->gpuContext, list, 0, 1, &meshPosStorageRaw);
+        reiiCommandBindStorageRaw(globalImguiState->gpuContext, list, 1, 1, &meshColStorageRaw);
+        RedStructMemberTexture texture = {0};
+        texture.sampler = NULL;
+        texture.texture = textureToBind->texture;
+        texture.setTo1  = 1;
+        reiiCommandBindTextureRO(globalImguiState->gpuContext, list, 2, 1, &texture);
+        reiiCommandBindNewBindingsEnd(globalImguiState->gpuContext, list);
+        reiiCommandRenderTargetSet(globalImguiState->gpuContext, list, NULL, globalImguiState->gpuOutputTexture, globalImguiState->gpuOutputTexture->texture);
         reiiCommandMeshLaunchThreads(globalImguiState->gpuContext, list, 0, command->elementsCount, 0, 1);
         reiiCommandRenderTargetEnd(globalImguiState->gpuContext, list);
       }
@@ -476,7 +481,7 @@ static void imguiCreateFontTexture() {
   REDGPU_2_EXPECTFL(globalImguiState->gpuFontAtlasScratchBufferStack.bytesCountMax >= (width * height * bpp));
   memcpy(globalImguiState->gpuFontAtlasScratchBufferStack.base, data, width * height * bpp);
   RedStructMemberArray fontAtlasScratchBufferStorageRaw = {0};
-  vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuFontAtlasScratchBufferHandles, NULL, -1, &fontAtlasScratchBufferStorageRaw, FF, LL);
+  vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuFontAtlasScratchBufferHandles, globalImguiState->gpuFontAtlasScratchBufferStack.base, globalImguiState->gpuFontAtlasScratchBufferStack.bytesCountMax, &fontAtlasScratchBufferStorageRaw, FF, LL);
   unsigned array65536[1] = {65536};
   reiiTextureDefineAndCopyFromCpu(globalImguiState->gpuContext, REII_TEXTURE_BINDING_2D, &globalImguiState->gpuFontAtlas, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, width, height, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, &fontAtlasScratchBufferStorageRaw, 1, globalImguiState->gpuThread, array65536);
 
