@@ -1,8 +1,7 @@
 dxc/*
 x64/*
 texture.ppm
-a.exe
 a.out
-main.exe
-main.obj
-vkfast.dll
+/*.exe
+/*.obj
+/*.dll
