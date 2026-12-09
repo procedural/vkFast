@@ -483,7 +483,7 @@ static void imguiCreateFontTexture() {
   RedStructMemberArray fontAtlasScratchBufferStorageRaw = {0};
   vfeReBARGetStorageRawFL(globalImguiState->gpuContext, globalImguiState->gpuFontAtlasScratchBufferHandles, globalImguiState->gpuFontAtlasScratchBufferStack.base, globalImguiState->gpuFontAtlasScratchBufferStack.bytesCountMax, &fontAtlasScratchBufferStorageRaw, FF, LL);
   unsigned array65536[1] = {65536};
-  reiiTextureDefineAndCopyFromCpu(globalImguiState->gpuContext, REII_TEXTURE_BINDING_2D, &globalImguiState->gpuFontAtlas, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, width, height, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, &fontAtlasScratchBufferStorageRaw, 1, globalImguiState->gpuThread, array65536);
+  reiiTextureDefineAndCopyFromCpu(globalImguiState->gpuContext, REII_TEXTURE_BINDING_2D, &globalImguiState->gpuFontAtlas, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA, width, height, REII_TEXTURE_TEXEL_FORMAT_RGBA, REII_TEXTURE_TEXEL_TYPE_U8, 4, &fontAtlasScratchBufferStorageRaw, 1, globalImguiState->gpuThread, array65536, FF, LL);
 
   ImFontAtlas_SetTexID(io->fonts, (void *)(intptr_t)&globalImguiState->gpuFontAtlas);
 }

@@ -838,10 +838,7 @@ GPU_API_PRE void GPU_API_POST reiiTextureSetStateMsaa(gpu_handle_context_t conte
   bindingTexture->msaaCount = msaaCount;
 }
 
-GPU_API_PRE void GPU_API_POST reiiTextureDefineEx(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, ReiiTextureTexelFormat bindingTexelFormat, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment) {
-  const char * optionalFile = NULL;
-  int optionalLine = 0;
-
+GPU_API_PRE void GPU_API_POST reiiTextureDefineEx(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, ReiiTextureTexelFormat bindingTexelFormat, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment, const char * optionalFile, int optionalLine) {
   vf_handle_context_t * vkfast = (vf_handle_context_t *)(void *)context;
   RedHandleGpu gpu = vkfast->gpu;
 
@@ -967,7 +964,7 @@ GPU_API_PRE void GPU_API_POST reiiTextureDefineEx(gpu_handle_context_t context, 
       bindingTexture->textureMemory->bytesOffset = alignedBytesOffset;
     }
 
-    REDGPU_2_EXPECTWG((bindingTexture->textureMemory->bytesOffset + image.memoryBytesCount) <= bindingTexture->textureMemory->bytesCount);
+    REDGPU_2_EXPECTWG((bindingTexture->textureMemory->bytesOffset + image.memoryBytesCount) <= bindingTexture->textureMemory->bytesCount || !"Texture memory overflow");
 
     if (bindingTexture->textureMemory->texturesUseTheirOwnDedicatedMemory == 1) {
       // To destroy
@@ -1273,10 +1270,7 @@ GPU_API_PRE void GPU_API_POST reiiBatchImageCopyFromCpuEx(gpu_handle_context_t c
   );
 }
 
-GPU_API_PRE uint64_t GPU_API_POST reiiTextureDefineAndCopyFromCpuBatchEx(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, ReiiTextureTexelFormat bindingTexelFormat, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment, const RedStructMemberArray * texels, unsigned queueFamilyIndexToSubmitCopyCommands, unsigned gpu_threads_count, gpu_thread_t * gpu_threads, const unsigned * gpu_threads_array_of_65536_int_values) {
-  const char * optionalFile = NULL;
-  int optionalLine = 0;
-
+GPU_API_PRE uint64_t GPU_API_POST reiiTextureDefineAndCopyFromCpuBatchEx(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, ReiiTextureTexelFormat bindingTexelFormat, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment, const RedStructMemberArray * texels, unsigned queueFamilyIndexToSubmitCopyCommands, unsigned gpu_threads_count, gpu_thread_t * gpu_threads, const unsigned * gpu_threads_array_of_65536_int_values, const char * optionalFile, int optionalLine) {
   vf_handle_context_t * vkfast = (vf_handle_context_t *)(void *)context;
   RedHandleGpu gpu = vkfast->gpu;
 
@@ -1304,7 +1298,7 @@ GPU_API_PRE uint64_t GPU_API_POST reiiTextureDefineAndCopyFromCpuBatchEx(gpu_han
   else if (binding == REII_TEXTURE_BINDING_CUBE_POSITIVE_Z) { bindingLayer = 4; }
   else if (binding == REII_TEXTURE_BINDING_CUBE_NEGATIVE_Z) { bindingLayer = 5; }
 
-  reiiTextureDefineEx(context, binding, bindingTexture, bindingLevel, bindingTexelFormat, width, height, texelsFormat, texelsType, texelsBytesAlignment);
+  reiiTextureDefineEx(context, binding, bindingTexture, bindingLevel, bindingTexelFormat, width, height, texelsFormat, texelsType, texelsBytesAlignment, optionalFile, optionalLine);
 
   uint64_t batch = vfBatchBeginEx(context, 0, NULL, queueFamilyIndexToSubmitCopyCommands, NULL, optionalFile, optionalLine);
 
@@ -1318,11 +1312,8 @@ GPU_API_PRE uint64_t GPU_API_POST reiiTextureDefineAndCopyFromCpuBatchEx(gpu_han
   return batch;
 }
 
-GPU_API_PRE void GPU_API_POST reiiTextureDefineAndCopyFromCpuEx(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, ReiiTextureTexelFormat bindingTexelFormat, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment, const RedStructMemberArray * texels, unsigned queueFamilyIndexToSubmitCopyCommands, RedHandleQueue queueToSubmitCopyCommands, unsigned gpu_threads_count, gpu_thread_t * gpu_threads, const unsigned * gpu_threads_array_of_65536_int_values) {
-  const char * optionalFile = NULL;
-  int optionalLine = 0;
-
-  uint64_t batch = reiiTextureDefineAndCopyFromCpuBatchEx(context, binding, bindingTexture, bindingLevel, bindingTexelFormat, width, height, texelsFormat, texelsType, texelsBytesAlignment, texels, queueFamilyIndexToSubmitCopyCommands, gpu_threads_count, gpu_threads, gpu_threads_array_of_65536_int_values);
+GPU_API_PRE void GPU_API_POST reiiTextureDefineAndCopyFromCpuEx(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, ReiiTextureTexelFormat bindingTexelFormat, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment, const RedStructMemberArray * texels, unsigned queueFamilyIndexToSubmitCopyCommands, RedHandleQueue queueToSubmitCopyCommands, unsigned gpu_threads_count, gpu_thread_t * gpu_threads, const unsigned * gpu_threads_array_of_65536_int_values, const char * optionalFile, int optionalLine) {
+  uint64_t batch = reiiTextureDefineAndCopyFromCpuBatchEx(context, binding, bindingTexture, bindingLevel, bindingTexelFormat, width, height, texelsFormat, texelsType, texelsBytesAlignment, texels, queueFamilyIndexToSubmitCopyCommands, gpu_threads_count, gpu_threads, gpu_threads_array_of_65536_int_values, optionalFile, optionalLine);
 
   RedHandleCalls batchRaw = vfBatchGetRawHandle(context, batch, optionalFile, optionalLine);
   uint64_t wait = vfAsyncBatchExecuteRawEx(context, queueToSubmitCopyCommands, 1, &batchRaw, gpu_threads_count, gpu_threads, gpu_threads_array_of_65536_int_values, optionalFile, optionalLine);
@@ -1387,11 +1378,11 @@ GPU_API_PRE void GPU_API_POST reiiTextureCopyFromCpuEx(gpu_handle_context_t cont
   vfIdDestroy(1, &batch, optionalFile, optionalLine);
 }
 
-GPU_API_PRE void GPU_API_POST reiiTextureDefineAndCopyFromCpu(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, ReiiTextureTexelFormat bindingTexelFormat, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment, const RedStructMemberArray * texels, unsigned gpu_threads_count, gpu_thread_t * gpu_threads, const unsigned * gpu_threads_array_of_65536_int_values) {
+GPU_API_PRE void GPU_API_POST reiiTextureDefineAndCopyFromCpu(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, ReiiTextureTexelFormat bindingTexelFormat, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment, const RedStructMemberArray * texels, unsigned gpu_threads_count, gpu_thread_t * gpu_threads, const unsigned * gpu_threads_array_of_65536_int_values, const char * optionalFile, int optionalLine) {
   vf_handle_context_t * vkfast = (vf_handle_context_t *)(void *)context;
   RedHandleGpu gpu = vkfast->gpu;
 
-  reiiTextureDefineAndCopyFromCpuEx(context, binding, bindingTexture, bindingLevel, bindingTexelFormat, width, height, texelsFormat, texelsType, texelsBytesAlignment, texels, vkfast->mainQueueFamilyIndex, vkfast->mainQueue, gpu_threads_count, gpu_threads, gpu_threads_array_of_65536_int_values);
+  reiiTextureDefineAndCopyFromCpuEx(context, binding, bindingTexture, bindingLevel, bindingTexelFormat, width, height, texelsFormat, texelsType, texelsBytesAlignment, texels, vkfast->mainQueueFamilyIndex, vkfast->mainQueue, gpu_threads_count, gpu_threads, gpu_threads_array_of_65536_int_values, optionalFile, optionalLine);
 }
 
 GPU_API_PRE void GPU_API_POST reiiTextureCopyFromCpu(gpu_handle_context_t context, ReiiTextureBinding binding, ReiiHandleTexture * bindingTexture, int bindingLevel, int bindingX, int bindingY, int width, int height, ReiiTextureTexelFormat texelsFormat, ReiiTextureTexelType texelsType, int texelsBytesAlignment, const RedStructMemberArray * texels, unsigned gpu_threads_count, gpu_thread_t * gpu_threads, const unsigned * gpu_threads_array_of_65536_int_values) {
