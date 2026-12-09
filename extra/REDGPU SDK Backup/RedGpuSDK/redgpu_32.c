@@ -94,18 +94,12 @@ REDGPU_32_DECLSPEC void * REDGPU_32_API red32GetModuleHandle(const char * module
 
 #ifdef REDGPU_OS_WINDOWS
 REDGPU_32_DECLSPEC void * REDGPU_32_API red32WindowCreate(const char * title) {
-  RECT rect = {0, 0, 1920, 1080};
-  AdjustWindowRectEx(&rect, WS_OVERLAPPEDWINDOW, FALSE, 0);
-
-  int outerWidth  = rect.right - rect.left;
-  int outerHeight = rect.bottom - rect.top;
-
   WNDCLASSEXA wndClassEx = {0};
   wndClassEx.cbSize        = sizeof(wndClassEx);
   wndClassEx.lpfnWndProc   = DefWindowProcA;
   wndClassEx.lpszClassName = title;
   RegisterClassExA(&wndClassEx);
-  HWND window = CreateWindowExA(0, title, title, WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, outerWidth, outerHeight, 0, 0, 0, 0);
+  HWND window = CreateWindowExA(0, title, title, WS_POPUP | WS_MAXIMIZE | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, 0, 0, 0, 0);
   return (void *)window;
 }
 #endif
