@@ -110,3 +110,10 @@ vec3:
 
 vec4:
  * `vec4 abcd;`
+
+How to emulate non-ReBAR dGPUs on your ReBAR-enabled dev machine
+----------------------------------------------------------------
+
+vkFast supports a neat way of emulating non-ReBAR GPUs on your ReBAR-capable GPU by defining VFE_REBAR_IMPLEMENTATION_EMULATE and replacing all `vfeReBARMallocShared()` calls with more expensive `vfeEmuReBARMallocSharedWithReadback()` calls to see where the data is not uploaded/readback, exactly the same way it would behave on non-ReBAR dGPUs.
+
+And when all upload and readback calls are in place, you can gradually replace all `vfeEmuReBARMallocSharedWithReadback()` calls back to `vfeReBARMallocShared()` calls for vram+upload memory and `vfeEmuReBARMallocSharedReadbackOnly()` calls for vram+readback memory.
