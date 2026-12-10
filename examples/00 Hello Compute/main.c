@@ -12,23 +12,20 @@ exit
 #include "../Common/vkfast_examples_common.h"
 
 int main() {
-#if defined(__MINGW32__)
+  #if defined(__MINGW32__)
   SetProcessDPIAware();
-#elif defined(_WIN32)
+  #elif defined(_WIN32)
   SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE);
-#endif
+  #endif
 
-#if defined(_MSC_VER) && defined(_DEBUG)
+  #if defined(_MSC_VER) && defined(_DEBUG)
   _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-#endif
-
-  #define window_w 1920
-  #define window_h 1080
+  #endif
 
   int windowMonitorArea[4] = {0};
   vfGetMainMonitorAreaRectangle(windowMonitorArea, FF, LL);
-  REDGPU_2_EXPECTFL(windowMonitorArea[2] == window_w);
-  REDGPU_2_EXPECTFL(windowMonitorArea[3] == window_h);
+  #define window_w (windowMonitorArea[2])
+  #define window_h (windowMonitorArea[3])
 
   gpu_handle_context_t ctx = vfContextInit(1, NULL, FF, LL);
   //REDGPU_2_EXPECTFL(vfeReBARGetMaxStorageRawRange(ctx) >= (4ULL * 1024*1024*1024 - 1));
@@ -39,12 +36,8 @@ int main() {
   gpu_thread_t gpu_thread = NULL;
   vfGpuThreadCreate(ctx, 1, &gpu_thread, NULL, FF, LL);
 
-  struct float4 {
-    float x, y, z, w;
-  };
-
   VfeReBARMallocShared storageInputHandles = {0};
-  struct float4 * storage_input = (struct float4 *)vfeReBARMallocSharedFL(ctx, 2 * sizeof(struct float4), &storageInputHandles, FF, LL);
+  ReiiVec4 * storage_input = (ReiiVec4 *)vfeReBARMallocSharedFL(ctx, 2 * sizeof(ReiiVec4), &storageInputHandles, FF, LL);
 
   storage_input[0].x = 4;
   storage_input[0].y = 8;
@@ -59,7 +52,7 @@ int main() {
   vfeEmuReBARUploadFL(ctx, &storageInputHandles, NULL, -1, FF, LL);
 
   VfeReBARMallocShared storageOutputHandles = {0};
-  struct float4 * storage_output = (struct float4 *)vfeEmuReBARMallocSharedReadbackOnlyFL(ctx, 1 * sizeof(struct float4), &storageOutputHandles, FF, LL);
+  ReiiVec4 * storage_output = (struct float4 *)vfeEmuReBARMallocSharedReadbackOnlyFL(ctx, 1 * sizeof(ReiiVec4), &storageOutputHandles, FF, LL);
 
   #include "add.cs.h"
   gpu_program_info_t cs_info = {0};
@@ -86,15 +79,18 @@ int main() {
   
   uint64_t batch = 0;
 
-  struct Pixels {
-    unsigned char pixels[window_h][window_w][4];
-  };
   // To free
   VfeReBARMallocShared pixelsHandles = {0};
-  volatile struct Pixels * pix = (volatile struct Pixels *)vfeReBARMallocShared(ctx, sizeof(struct Pixels), &pixelsHandles);
+  volatile struct ReiiRgba8 * pix = (volatile struct Pixels *)vfeReBARMallocShared(ctx, 288/*mb*/ * 1024 * 1024, &pixelsHandles);
   REDGPU_2_EXPECTFL(pix != NULL);
-  RedStructMemberArray pixelsStorageRaw = {0};
-  vfeReBARGetStorageRawFL(ctx, &pixelsHandles, NULL, -1, &pixelsStorageRaw, FF, LL);
+
+  // Iliffe Vector
+  // To free
+  ReiiRgba8 ** pixels = red32MemoryCalloc(8/*mb*/ * 1024 * 1024);
+  REDGPU_2_EXPECTFL(pixels != NULL);
+  for (int y = 0; y < window_h; y += 1) {
+    pixels[y] = &pix[y * window_w];
+  }
 
   while (vfWindowLoop(ctx)) {
     gpu_batch_info_t bindings_info = {0};
@@ -136,14 +132,13 @@ int main() {
 
     // Now let's draw pixels
 
-    volatile unsigned char * pixels = &pix->pixels[0][0][0];
     // Clear pixels:
     for (int y = 0; y < window_h; y += 1) {
       for (int x = 0; x < window_w; x += 1) {
-        pixels[y * window_w * 4 + x * 4 + 0] = 0;
-        pixels[y * window_w * 4 + x * 4 + 1] = 0;
-        pixels[y * window_w * 4 + x * 4 + 2] = 0;
-        pixels[y * window_w * 4 + x * 4 + 3] = 0;
+        pixels[y][x].r = 0;
+        pixels[y][x].g = 0;
+        pixels[y][x].b = 0;
+        pixels[y][x].a = 0;
       }
     }
     // Draw pixels:
@@ -153,35 +148,38 @@ int main() {
         // The automatic DPI scaling is disabled with SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE), but
         // with DPI scaling, 1920x1080 screen resolution with a desktop scaling of, say, 1.25 is equal to 1536x864 (draw coords: 1535x863).
         if (y == 0) {
-          pixels[y * window_w * 4 + x * 4 + 0] = 255;
-          pixels[y * window_w * 4 + x * 4 + 1] = 0;
-          pixels[y * window_w * 4 + x * 4 + 2] = 0;
-          pixels[y * window_w * 4 + x * 4 + 3] = 255;
+          pixels[y][x].r = 255;
+          pixels[y][x].g = 0;
+          pixels[y][x].b = 0;
+          pixels[y][x].a = 255;
         } else if (x == 0) {
-          pixels[y * window_w * 4 + x * 4 + 0] = 0;
-          pixels[y * window_w * 4 + x * 4 + 1] = 255;
-          pixels[y * window_w * 4 + x * 4 + 2] = 0;
-          pixels[y * window_w * 4 + x * 4 + 3] = 255;
+          pixels[y][x].r = 0;
+          pixels[y][x].g = 255;
+          pixels[y][x].b = 0;
+          pixels[y][x].a = 255;
         } else if (y == window_h-1) {
-          pixels[y * window_w * 4 + x * 4 + 0] = 0;
-          pixels[y * window_w * 4 + x * 4 + 1] = 0;
-          pixels[y * window_w * 4 + x * 4 + 2] = 255;
-          pixels[y * window_w * 4 + x * 4 + 3] = 255;
+          pixels[y][x].r = 0;
+          pixels[y][x].g = 0;
+          pixels[y][x].b = 255;
+          pixels[y][x].a = 255;
         } else if (x == window_w-1) {
-          pixels[y * window_w * 4 + x * 4 + 0] = 255;
-          pixels[y * window_w * 4 + x * 4 + 1] = 255;
-          pixels[y * window_w * 4 + x * 4 + 2] = 255;
-          pixels[y * window_w * 4 + x * 4 + 3] = 255;
+          pixels[y][x].r = 255;
+          pixels[y][x].g = 255;
+          pixels[y][x].b = 255;
+          pixels[y][x].a = 255;
         }
       }
     }
     vfeEmuReBARUploadFL(ctx, &pixelsHandles, NULL, -1, FF, LL);
 
     gpu_thread_t gpu_threads[2] = {gpu_thread, 0};
-    vfAsyncDrawPixelsRaw(ctx, &pixelsStorageRaw, NULL, 2, gpu_threads, array65536, FF, LL);
+    vfAsyncDrawPixelsRaw(ctx, &pixelsHandles.storageRaw, NULL, 2, gpu_threads, array65536, FF, LL);
   }
   
   vfAllQueuesWaitIdle(ctx, FF, LL);
+
+  red32MemoryFree(pixels);
+  pixels = NULL;
 
   vfGpuThreadDestroy(ctx, gpu_thread);
 
