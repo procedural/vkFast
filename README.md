@@ -18,6 +18,8 @@ Supported hardware
 
 Since November 15, 2026, vkFast supports all iGPUs and only ReBAR-enabled dGPUs such as AMD Radeon RX 5000+ series, Nvidia RTX 3000+ series, and Intel Arc GPUs.
 
+Since December 10, 2026, by defining VFE_REBAR_IMPLEMENTATION_EMULATE you can emulate ReBAR on all non-ReBAR dGPUs.
+
 Tested on real hardware
 -----------------------
 
