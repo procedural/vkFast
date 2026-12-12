@@ -52,7 +52,7 @@ int main() {
   vfeEmuReBARUploadFL(ctx, &storageInputHandles, NULL, -1, FF, LL);
 
   VfeReBARMallocShared storageOutputHandles = {0};
-  ReiiVec4 * storage_output = (struct float4 *)vfeEmuReBARMallocSharedReadbackOnlyFL(ctx, 1 * sizeof(ReiiVec4), &storageOutputHandles, FF, LL);
+  ReiiVec4 * storage_output = (ReiiVec4 *)vfeEmuReBARMallocSharedReadbackOnlyFL(ctx, 1 * sizeof(ReiiVec4), &storageOutputHandles, FF, LL);
 
   #include "add.cs.h"
   gpu_program_info_t cs_info = {0};
@@ -81,12 +81,12 @@ int main() {
 
   // To free
   VfeReBARMallocShared pixelsHandles = {0};
-  volatile struct ReiiRgba8 * pix = (volatile struct Pixels *)vfeReBARMallocShared(ctx, 288/*mb*/ * 1024 * 1024, &pixelsHandles);
+  volatile ReiiRgba8 * pix = (volatile ReiiRgba8 *)vfeReBARMallocShared(ctx, 288/*mb*/ * 1024 * 1024, &pixelsHandles);
   REDGPU_2_EXPECTFL(pix != NULL);
 
   // Iliffe Vector
   // To free
-  ReiiRgba8 ** pixels = red32MemoryCalloc(8/*mb*/ * 1024 * 1024);
+  volatile ReiiRgba8 ** pixels = red32MemoryCalloc(8/*mb*/ * 1024 * 1024);
   REDGPU_2_EXPECTFL(pixels != NULL);
   for (int y = 0; y < window_h; y += 1) {
     pixels[y] = &pix[y * window_w];
@@ -178,7 +178,7 @@ int main() {
   
   vfAllQueuesWaitIdle(ctx, FF, LL);
 
-  red32MemoryFree(pixels);
+  red32MemoryFree((void *)pixels);
   pixels = NULL;
 
   vfGpuThreadDestroy(ctx, gpu_thread);
