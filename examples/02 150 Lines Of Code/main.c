@@ -124,7 +124,7 @@ int main() {
   vfIdDestroy(countof(ids), ids, FF, LL);
   vfContextDeinit(ctx, FF, LL);
 
-  #if defined(VKFAST_INCLUDE_TERMUX_PATHS)
+  #if defined(_WIN32) || defined(VKFAST_INCLUDE_TERMUX_PATHS)
   system("pause");
   #endif
 }
