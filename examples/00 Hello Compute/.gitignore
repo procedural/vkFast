@@ -1,10 +1,6 @@
 dxc/*
 x64/*
+a.exe
 a.out
 build-*/
 build/*
-/*.exe
-/*.obj
-/*.dll
-/*.lib
-/*.exp

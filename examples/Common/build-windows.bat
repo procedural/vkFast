@@ -10,14 +10,18 @@ for /d %%D in (*) do (
     set "main_c_success=1"
     set "main_cpp_success=1"
 
-    if exist "build_c.bat" (
+    if exist "vs2019\build_c.bat" (
+        cd vs2019\
         call build_c.bat
         set "main_c_success=!errorlevel!"
+        cd ..
     )
 
-    if exist "build_cpp.bat" (
+    if exist "vs2019\build_cpp.bat" (
+        cd vs2019\
         call build_cpp.bat
         set "main_cpp_success=!errorlevel!"
+        cd ..
     )
 
     if !main_c_success! equ 0 (

@@ -1,3 +1,8 @@
 .vs/*
 x64/*
 *.vcxproj.user
+/*.exe
+/*.obj
+/*.dll
+/*.lib
+/*.exp
