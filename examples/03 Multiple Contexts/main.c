@@ -129,7 +129,7 @@ int main() {
   vfContextDeinit(ctx2, FF, LL); // NOTE(Constantine): Derived from ctx custom contexts must be deinited first.
   vfContextDeinit(ctx, FF, LL);
 
-  #if defined(VKFAST_INCLUDE_TERMUX_PATHS)
+  #if defined(_WIN32) || defined(VKFAST_INCLUDE_TERMUX_PATHS)
   system("pause");
   #endif
 }
