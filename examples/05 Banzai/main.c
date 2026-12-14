@@ -16,9 +16,9 @@ int main() {
   // This example was used to be about (now deprecated) vkFast extra feature called Banzai.
   // Now it uses ReBAR memory as all the other examples.
 
-#if defined(_MSC_VER) && defined(_DEBUG)
+  #if defined(_MSC_VER) && defined(_DEBUG)
   _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-#endif
+  #endif
 
   gpu_handle_context_t ctx = vfContextInit(1, NULL, FF, LL);
 
@@ -128,7 +128,7 @@ int main() {
   vfIdDestroy(countof(ids), ids, FF, LL);
   vfContextDeinit(ctx, FF, LL);
 
-  #if defined(VKFAST_INCLUDE_TERMUX_PATHS)
+  #if defined(_WIN32) || defined(VKFAST_INCLUDE_TERMUX_PATHS)
   system("pause");
   #endif
 }
