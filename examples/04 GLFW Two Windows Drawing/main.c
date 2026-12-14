@@ -32,25 +32,25 @@ exit
 #endif
 
 int main() {
-#if defined(__MINGW32__)
+  #if defined(__MINGW32__)
   SetProcessDPIAware();
-#elif defined(_WIN32)
+  #elif defined(_WIN32)
   SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE);
-#endif
+  #endif
 
-#if defined(_MSC_VER) && defined(_DEBUG)
+  #if defined(_MSC_VER) && defined(_DEBUG)
   _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-#endif
+  #endif
 
   glfwInit();
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
   glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
   GLFWwindow * window1 = glfwCreateWindow(700, 700, "[vkFast] GLFW Two Windows Drawing: Window One", NULL, NULL);
   GLFWwindow * window2 = glfwCreateWindow(500, 500, "[vkFast] GLFW Two Windows Drawing: Window Two", NULL, NULL);
-#if defined(_WIN32)
+  #if defined(_WIN32)
   void * window1_handle = (void *)glfwGetWin32Window(window1);
   void * window2_handle = (void *)glfwGetWin32Window(window2);
-#elif defined(__linux__) && !defined(__ANDROID__)
+  #elif defined(__linux__) && !defined(__ANDROID__)
   // NOTE(Constantine): this struct's layout is defined in redgpu_32.c file of REDGPU 2 SDK.
   struct X11WindowData {
     Display * display;
@@ -76,7 +76,7 @@ int main() {
   REDGPU_2_EXPECTFL(window2Data.window  != 0    || !"On Wayland, you need to run the app like this: XDG_SESSION_TYPE=x11 ./a.out");
   void * window1_handle = &window1Data;
   void * window2_handle = &window2Data;
-#endif
+  #endif
 
   gpu_handle_context_t ctx1 = vfContextInit(1, NULL, FF, LL);
   
