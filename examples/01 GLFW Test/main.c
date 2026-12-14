@@ -36,23 +36,23 @@ exit
 #endif
 
 int main() {
-#if defined(__MINGW32__)
+  #if defined(__MINGW32__)
   SetProcessDPIAware();
-#elif defined(_WIN32)
+  #elif defined(_WIN32)
   SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE);
-#endif
+  #endif
 
-#if defined(_MSC_VER) && defined(_DEBUG)
+  #if defined(_MSC_VER) && defined(_DEBUG)
   _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-#endif
+  #endif
 
   glfwInit();
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
   glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
   GLFWwindow * window = glfwCreateWindow(700, 700, "[vkFast] GLFW Test", NULL, NULL);
-#if defined(_WIN32)
+  #if defined(_WIN32)
   void * window_handle = (void *)glfwGetWin32Window(window);
-#elif defined(__linux__) && !defined(__ANDROID__)
+  #elif defined(__linux__) && !defined(__ANDROID__)
   // NOTE(Constantine): this struct's layout is defined in redgpu_32.c file of REDGPU 2 SDK.
   struct X11WindowData {
     Display * display;
@@ -70,7 +70,7 @@ int main() {
   REDGPU_2_EXPECTFL(windowData.display != NULL || !"On Wayland, you need to run the app like this: XDG_SESSION_TYPE=x11 ./a.out");
   REDGPU_2_EXPECTFL(windowData.window  != 0    || !"On Wayland, you need to run the app like this: XDG_SESSION_TYPE=x11 ./a.out");
   void * window_handle = &windowData;
-#endif
+  #endif
 
   gpu_handle_context_t ctx = vfContextInit(1, NULL, FF, LL);
   //REDGPU_2_EXPECTFL(vfeReBARGetMaxStorageRawRange(ctx) >= (4ULL * 1024*1024*1024 - 1));
@@ -98,8 +98,10 @@ int main() {
   storage_input[1].z = 42;
   storage_input[1].w = 108;
 
+  vfeEmuReBARUpload(ctx, &storageInputSharedDataHandles, NULL, -1);
+
   VfeReBARMallocShared storageOutputSharedDataHandles = {0};
-  struct float4 * storage_output = (struct float4 *)vfeReBARMallocShared(ctx, 1 * sizeof(struct float4), &storageOutputSharedDataHandles);
+  struct float4 * storage_output = (struct float4 *)vfeEmuReBARMallocSharedReadbackOnly(ctx, 1 * sizeof(struct float4), &storageOutputSharedDataHandles);
 
   #include "add.cs.h"
   gpu_program_info_t cs_info = {0};
@@ -163,6 +165,8 @@ int main() {
     RedHandleCalls batchRaw = vfBatchGetRawHandle(ctx, batch, FF, LL);
     uint64_t wait = vfAsyncBatchExecuteRaw(ctx, 1, &batchRaw, 1, &gpu_thread, array65536, FF, LL);
     vfAsyncWaitToFinish(ctx, wait, FF, LL);
+
+    vfeEmuReBARReadback(ctx, &storageOutputSharedDataHandles, NULL, -1);
 
     // NOTE(Constantine): Expected result: 20 30 50 130 (20 31 57 124 + salt)"
     printf("Result: %f %f %f %f\n",
@@ -229,6 +233,8 @@ int main() {
         }
       }
     }
+
+    vfeEmuReBARUpload(ctx, &pixelsHandles, NULL, -1);
 
     gpu_thread_t gpu_threads[2] = {gpu_thread, 0};
     vfAsyncDrawPixelsRaw(ctx, &pixelsHandles.storageRaw, NULL, 2, gpu_threads, array65536, FF, LL);
