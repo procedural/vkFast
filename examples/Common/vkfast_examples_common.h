@@ -139,12 +139,12 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
   #include "glm-0.9.9.6/glm/glm.hpp"
 #endif
 
-#ifdef VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3 // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
+#ifdef VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
   #if defined(_WIN32)
     #define GLFW_INCLUDE_NONE
     #define GLFW_EXPOSE_NATIVE_WIN32
-    #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3.h" 
-    #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3native.h"
+    #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3.h"       // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
+    #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3native.h" // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
     #ifndef VKFAST_EXAMPLES_COMMON_DO_NOT_LINK_GLFW3
     #pragma comment(lib, "../../Common/glfw-3.4.bin.WIN64/lib-vc2019/glfw3_mt.lib") // NOTE(Constantine): Path relative to example's vs2019/ folder.
     #endif
