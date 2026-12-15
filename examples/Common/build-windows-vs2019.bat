@@ -2,6 +2,8 @@
 
 call "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build\vcvars64.bat"
 
+for /f %%A in ('echo prompt $E ^| cmd') do set "ESC=%%A"
+
 setlocal EnableDelayedExpansion
 
 cd ..
@@ -44,12 +46,10 @@ pause
 exit /b 0
 
 :print_success
-for /f %%A in ('echo prompt $E ^| cmd') do set "ESC=%%A"
 echo %ESC%[97;42m Success %ESC%[0m
 exit /b 0
 
 :print_failure
-for /f %%A in ('echo prompt $E ^| cmd') do set "ESC=%%A"
 echo %ESC%[97;41m Failure %ESC%[0m
 pause
 exit /b 0
