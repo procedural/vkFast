@@ -1,4 +1,4 @@
-﻿//#define VKFAST_DEFINE_ENABLE_FEATURE_GPU_DEBUG_PRINTF
+//#define VKFAST_DEFINE_ENABLE_FEATURE_GPU_DEBUG_PRINTF
 //#define VKFAST_DEFINE_ENABLE_FEATURE_COMPUTE_BASED_RAY_TRACING
 //#define VKFAST_DEFINE_ENABLE_FEATURE_REII_MESH_STATE_RASTERIZATION_MODE
 //#define VKFAST_DEFINE_ENABLE_FEATURE_ARRAY_TIMESTAMP
@@ -31,8 +31,117 @@
 #endif
 
 #if defined(_WIN32)
-  #include <windows.h>
+//#include <windows.h>
+
+// ========================================================================================
+// Win32 local declarations for IsIconic / MonitorFromPoint / GetMonitorInfoA / MessageBoxA
+// ========================================================================================
+
+// --- Handle types ---
+typedef void *         HWND;
+typedef void *         HMODULE;
+typedef const char *   LPCSTR;
+typedef unsigned short WCHAR;
+typedef const WCHAR *  LPCWSTR;
+typedef unsigned long  DWORD;
+typedef int            BOOL;
+typedef unsigned int   UINT;
+typedef int32_t        LONG;
+typedef void *         HMONITOR;
+
+// --- POINT structure ---
+typedef struct tagPOINT {
+  LONG x;
+  LONG y;
+} POINT, *LPPOINT;
+
+// --- RECT structure ---
+typedef struct tagRECT {
+  LONG left;
+  LONG top;
+  LONG right;
+  LONG bottom;
+} RECT, *LPRECT;
+
+// --- MONITORINFO structure ---
+typedef struct tagMONITORINFO {
+  DWORD cbSize;
+  RECT  rcMonitor;
+  RECT  rcWork;
+  DWORD dwFlags;
+} MONITORINFO, *LPMONITORINFO;
+
+// --- MONITORINFOF flags ---
+#define MONITORINFOF_PRIMARY 0x00000001
+
+// --- MonitorFromPoint dwFlags constants ---
+#define MONITOR_DEFAULTTONULL    0x00000000
+#define MONITOR_DEFAULTTOPRIMARY 0x00000001
+#define MONITOR_DEFAULTTONEAREST 0x00000002
+
+// --- MessageBoxA return values ---
+#define IDOK     1
+#define IDCANCEL 2
+#define IDABORT  3
+#define IDRETRY  4
+#define IDIGNORE 5
+#define IDYES    6
+#define IDNO     7
+
+// --- MessageBoxA uType button flags ---
+#define MB_OK                   0x00000000L
+#define MB_OKCANCEL             0x00000001L
+#define MB_ABORTRETRYIGNORE     0x00000002L
+#define MB_YESNOCANCEL          0x00000003L
+#define MB_YESNO                0x00000004L
+#define MB_RETRYCANCEL          0x00000005L
+#define MB_CANCELTRYCONTINUE    0x00000006L
+#define MB_HELP                 0x00004000L
+
+// --- MessageBoxA uType icon flags ---
+#define MB_ICONHAND             0x00000010L
+#define MB_ICONSTOP             0x00000010L
+#define MB_ICONERROR            0x00000010L
+#define MB_ICONQUESTION         0x00000020L
+#define MB_ICONEXCLAMATION      0x00000030L
+#define MB_ICONWARNING          0x00000030L
+#define MB_ICONINFORMATION      0x00000040L
+#define MB_ICONASTERISK         0x00000040L
+
+// --- MessageBoxA uType default button flags ---
+#define MB_DEFBUTTON1           0x00000000L
+#define MB_DEFBUTTON2           0x00000100L
+#define MB_DEFBUTTON3           0x00000200L
+#define MB_DEFBUTTON4           0x00000300L
+
+// --- MessageBoxA uType modality flags ---
+#define MB_APPLMODAL            0x00000000L
+#define MB_SYSTEMMODAL          0x00001000L
+#define MB_TASKMODAL            0x00002000L
+
+// --- MessageBoxA uType other flags ---
+#define MB_DEFAULT_DESKTOP_ONLY 0x00020000L
+#define MB_RIGHT                0x00080000L
+#define MB_RTLREADING           0x00100000L
+#define MB_SETFOREGROUND        0x00010000L
+#define MB_TOPMOST              0x00040000L
+
+// --- Function prototypes ---
+BOOL      __stdcall IsIconic(HWND hWnd);
+HMONITOR  __stdcall MonitorFromPoint(POINT pt, DWORD dwFlags);
+BOOL      __stdcall GetMonitorInfoA(HMONITOR hMonitor, LPMONITORINFO lpmi);
+int       __stdcall MessageBoxA(HWND hWnd, LPCSTR lpText, LPCSTR lpCaption, UINT uType);
+// --- Kernel32 ---
+HMODULE   __stdcall GetModuleHandleA(LPCSTR lpModuleName);
+HMODULE   __stdcall GetModuleHandleW(LPCWSTR lpModuleName);
+
+#ifndef UNICODE
+#define GetModuleHandle GetModuleHandleA
+#else
+#define GetModuleHandle GetModuleHandleW
 #endif
+
+#endif // #if defined(_WIN32)
 
 #if defined(__linux__) && !defined(__ANDROID__)
   #include <X11/Xlib.h> // For X11 Display, Window
