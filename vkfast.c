@@ -4203,3 +4203,7 @@ GPU_API_PRE void GPU_API_POST vfArrayTimestampRead(gpu_handle_context_t context,
 
   vfArrayTimestampReadEx(context, array_timestamp, range_first, range_count, out_64_bit_ticks_counts, vkfast->mainQueueIndex, optionalFile, optionalLine);
 }
+
+#if defined(__C2C__) // https://github.com/r-lyeh/c2
+  #pragma comment(lib, "User32")
+#endif
