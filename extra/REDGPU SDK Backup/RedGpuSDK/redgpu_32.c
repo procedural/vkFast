@@ -23,7 +23,8 @@
 #include <stddef.h>   // For size_t
 #include <stdint.h>   // For uint64_t
 #ifdef REDGPU_OS_WINDOWS
-#include <windows.h>
+//#include <windows.h>
+#include "redgpu_32_local_win32.h"
 #endif
 #ifdef REDGPU_OS_LINUX
 #include <stdio.h>    // For fprintf

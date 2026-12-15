@@ -210,6 +210,8 @@ npf(REDGPU_2_DECLSPEC unsigned REDGPU_2_API, red2MemoryTypeIndexPickFirstUpload,
 npf(REDGPU_2_DECLSPEC unsigned REDGPU_2_API, red2MemoryTypeIndexPickFirstReadback,       const RedGpuInfo *,gpuInfo, unsigned,memoryTypesSupported);
 npf(REDGPU_2_DECLSPEC unsigned REDGPU_2_API, red2MemoryTypeIndexPickFirstReBARdGpu,      const RedGpuInfo *,gpuInfo, unsigned,memoryTypesSupported, uint64_t,minAllowedBytesCount);
 npf(REDGPU_2_DECLSPEC unsigned REDGPU_2_API, red2MemoryTypeIndexPickFirstReBARiGpu,      const RedGpuInfo *,gpuInfo, unsigned,memoryTypesSupported, uint64_t,minAllowedBytesCount);
+npf(REDGPU_2_DECLSPEC unsigned REDGPU_2_API, red2MemoryTypeIndexPickFirstUploadIncludingNonCoherent,   const RedGpuInfo *,gpuInfo, unsigned,memoryTypesSupported);
+npf(REDGPU_2_DECLSPEC unsigned REDGPU_2_API, red2MemoryTypeIndexPickFirstReadbackIncludingNonCoherent, const RedGpuInfo *,gpuInfo, unsigned,memoryTypesSupported);
 
 // Struct
 

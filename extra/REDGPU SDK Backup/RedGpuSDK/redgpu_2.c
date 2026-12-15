@@ -1817,7 +1817,6 @@ REDGPU_2_DECLSPEC unsigned REDGPU_2_API red2MemoryTypeIndexPickFirstReadback(con
   return -1;
 }
 
-
 REDGPU_2_DECLSPEC unsigned REDGPU_2_API red2MemoryTypeIndexPickFirstReBARdGpu(const RedGpuInfo * gpuInfo, unsigned memoryTypesSupported, uint64_t minAllowedBytesCount) {
   unsigned char arrayMemoryTypeIsSupported[32] = {0};
   red2InternalFillMemoryTypeIsSupportedArray(memoryTypesSupported, arrayMemoryTypeIsSupported);
@@ -1864,6 +1863,86 @@ REDGPU_2_DECLSPEC unsigned REDGPU_2_API red2MemoryTypeIndexPickFirstReBARiGpu(co
       gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount >= minAllowedBytesCount)
     {
       return i;
+    }
+  }
+
+  return -1;
+}
+
+REDGPU_2_DECLSPEC unsigned REDGPU_2_API red2MemoryTypeIndexPickFirstUploadIncludingNonCoherent(const RedGpuInfo * gpuInfo, unsigned memoryTypesSupported) {
+  {
+    unsigned index = red2MemoryTypeIndexPickFirstUpload(gpuInfo, memoryTypesSupported);
+    if (index != (unsigned)-1) {
+      return index;
+    }
+  }
+
+  unsigned char arrayMemoryTypeIsSupported[32] = {0};
+  red2InternalFillMemoryTypeIsSupportedArray(memoryTypesSupported, arrayMemoryTypeIsSupported);
+
+  for (int isGpuVram = 0; isGpuVram < 2; isGpuVram += 1) { // NOTE(Constantine): First, we look for non-VRAM heaps, then can fall back to VRAM heaps.
+    for (unsigned i = 0; i < gpuInfo->memoryTypesCount; i += 1) {
+      const RedMemoryType * type = &gpuInfo->memoryTypes[i];
+      if (arrayMemoryTypeIsSupported[i] == 1 &&
+          type->isCpuMappable == 1 &&
+        //type->isCpuCoherent == 1 &&
+          type->isCpuCached   == 0 &&
+          gpuInfo->memoryHeaps[type->memoryHeapIndex].isGpuVram == isGpuVram &&
+          gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount > 0)
+      {
+        return i;
+      }
+    }
+    for (unsigned i = 0; i < gpuInfo->memoryTypesCount; i += 1) {
+      const RedMemoryType * type = &gpuInfo->memoryTypes[i];
+      if (arrayMemoryTypeIsSupported[i] == 1 &&
+          type->isCpuMappable == 1 &&
+        //type->isCpuCoherent == 1 &&
+          gpuInfo->memoryHeaps[type->memoryHeapIndex].isGpuVram == isGpuVram &&
+          gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount > 0)
+      {
+        return i;
+      }
+    }
+  }
+
+  return -1;
+}
+
+REDGPU_2_DECLSPEC unsigned REDGPU_2_API red2MemoryTypeIndexPickFirstReadbackIncludingNonCoherent(const RedGpuInfo * gpuInfo, unsigned memoryTypesSupported) {
+  {
+    unsigned index = red2MemoryTypeIndexPickFirstReadback(gpuInfo, memoryTypesSupported);
+    if (index != (unsigned)-1) {
+      return index;
+    }
+  }
+
+  unsigned char arrayMemoryTypeIsSupported[32] = {0};
+  red2InternalFillMemoryTypeIsSupportedArray(memoryTypesSupported, arrayMemoryTypeIsSupported);
+
+  for (int isGpuVram = 0; isGpuVram < 2; isGpuVram += 1) { // NOTE(Constantine): First, we look for non-VRAM heaps, then can fall back to VRAM heaps.
+    for (unsigned i = 0; i < gpuInfo->memoryTypesCount; i += 1) {
+      const RedMemoryType * type = &gpuInfo->memoryTypes[i];
+      if (arrayMemoryTypeIsSupported[i] == 1 &&
+          type->isCpuMappable == 1 &&
+        //type->isCpuCoherent == 1 &&
+          type->isCpuCached   == 1 &&
+          gpuInfo->memoryHeaps[type->memoryHeapIndex].isGpuVram == isGpuVram &&
+          gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount > 0)
+      {
+        return i;
+      }
+    }
+    for (unsigned i = 0; i < gpuInfo->memoryTypesCount; i += 1) {
+      const RedMemoryType * type = &gpuInfo->memoryTypes[i];
+      if (arrayMemoryTypeIsSupported[i] == 1 &&
+          type->isCpuMappable == 1 &&
+        //type->isCpuCoherent == 1 &&
+          gpuInfo->memoryHeaps[type->memoryHeapIndex].isGpuVram == isGpuVram &&
+          gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount > 0)
+      {
+        return i;
+      }
     }
   }
 
