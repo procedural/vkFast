@@ -24,7 +24,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(arrayVram.handle != NULL);
-    REDGPU_2_EXPECTWG((arrayVram.memoryBytesCount - bytesCount) == 0);
+    REDGPU_2_EXPECTWG((arrayVram.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, arrayVram.memoryBytesAlignment))) == 0);
   }
 
   RedArray arrayUpload = {0};
@@ -303,7 +303,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedReadbackOnlyF
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(arrayVram.handle != NULL);
-    REDGPU_2_EXPECTWG((arrayVram.memoryBytesCount - bytesCount) == 0);
+    REDGPU_2_EXPECTWG((arrayVram.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, arrayVram.memoryBytesAlignment))) == 0);
   }
 
   RedArray arrayReadback = {0};
@@ -325,7 +325,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedReadbackOnlyF
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(arrayReadback.handle != NULL);
-    REDGPU_2_EXPECTWG((arrayReadback.memoryBytesCount - bytesCount) == 0);
+    REDGPU_2_EXPECTWG((arrayReadback.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, arrayReadback.memoryBytesAlignment))) == 0);
   }
 
   unsigned memoryTypeIndexVram = red2MemoryTypeIndexPickFirstVram(vkfast->gpuInfo, arrayVram.memoryTypesSupported);
@@ -481,7 +481,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedWithReadbackF
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(arrayVram.handle != NULL);
-    REDGPU_2_EXPECTWG((arrayVram.memoryBytesCount - bytesCount) == 0);
+    REDGPU_2_EXPECTWG((arrayVram.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, arrayVram.memoryBytesAlignment))) == 0);
   }
 
   RedArray arrayUpload = {0};
@@ -503,7 +503,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedWithReadbackF
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(arrayUpload.handle != NULL);
-    REDGPU_2_EXPECTWG((arrayUpload.memoryBytesCount - bytesCount) == 0);
+    REDGPU_2_EXPECTWG((arrayUpload.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, arrayUpload.memoryBytesAlignment))) == 0);
   }
 
   RedArray arrayReadback = {0};
@@ -525,7 +525,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedWithReadbackF
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(arrayReadback.handle != NULL);
-    REDGPU_2_EXPECTWG((arrayReadback.memoryBytesCount - bytesCount) == 0);
+    REDGPU_2_EXPECTWG((arrayReadback.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, arrayReadback.memoryBytesAlignment))) == 0);
   }
 
   unsigned memoryTypeIndexVram = red2MemoryTypeIndexPickFirstVram(vkfast->gpuInfo, arrayVram.memoryTypesSupported);
