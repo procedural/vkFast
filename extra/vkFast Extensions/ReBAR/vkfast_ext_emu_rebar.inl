@@ -1,118 +1,3 @@
-static void vfeEmuReBARInternalFillMemoryTypeIsSupportedArray(unsigned resourceMemoryTypesSupported, unsigned char * outMemoryTypeIsSupportedArrayOf32) {
-  outMemoryTypeIsSupportedArrayOf32[0]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0000,0000,0001)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[1]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0000,0000,0010)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[2]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0000,0000,0100)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[3]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0000,0000,1000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[4]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0000,0001,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[5]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0000,0010,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[6]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0000,0100,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[7]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0000,1000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[8]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0001,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[9]  = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0010,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[10] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,0100,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[11] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0000,1000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[12] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0001,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[13] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0010,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[14] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,0100,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[15] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0000,1000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[16] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0001,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[17] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0010,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[18] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,0100,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[19] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0000,1000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[20] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0001,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[21] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0010,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[22] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,0100,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[23] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0000,1000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[24] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0001,0000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[25] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0010,0000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[26] = (resourceMemoryTypesSupported & REDGPU_B32(0000,0100,0000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[27] = (resourceMemoryTypesSupported & REDGPU_B32(0000,1000,0000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[28] = (resourceMemoryTypesSupported & REDGPU_B32(0001,0000,0000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[29] = (resourceMemoryTypesSupported & REDGPU_B32(0010,0000,0000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[30] = (resourceMemoryTypesSupported & REDGPU_B32(0100,0000,0000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-  outMemoryTypeIsSupportedArrayOf32[31] = (resourceMemoryTypesSupported & REDGPU_B32(1000,0000,0000,0000,0000,0000,0000,0000)) == 0 ? 0 : 1;
-}
-
-static unsigned vfeEmuReBARInternalMemoryTypeIndexPickFirstUploadIncludingNonCoherent(const RedGpuInfo * gpuInfo, unsigned memoryTypesSupported) {
-  {
-    unsigned index = red2MemoryTypeIndexPickFirstUpload(gpuInfo, memoryTypesSupported);
-    if (index != (unsigned)-1) {
-      return index;
-    }
-  }
-
-  unsigned char arrayMemoryTypeIsSupported[32] = {0};
-  vfeEmuReBARInternalFillMemoryTypeIsSupportedArray(memoryTypesSupported, arrayMemoryTypeIsSupported);
-
-  for (int isGpuVram = 0; isGpuVram < 2; isGpuVram += 1) { // NOTE(Constantine): First, we look for non-VRAM heaps, then can fall back to VRAM heaps.
-    for (unsigned i = 0; i < gpuInfo->memoryTypesCount; i += 1) {
-      const RedMemoryType * type = &gpuInfo->memoryTypes[i];
-      if (arrayMemoryTypeIsSupported[i] == 1 &&
-          type->isCpuMappable == 1 &&
-        //type->isCpuCoherent == 1 &&
-          type->isCpuCached   == 0 &&
-          gpuInfo->memoryHeaps[type->memoryHeapIndex].isGpuVram == isGpuVram &&
-          gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount > 0)
-      {
-        return i;
-      }
-    }
-    for (unsigned i = 0; i < gpuInfo->memoryTypesCount; i += 1) {
-      const RedMemoryType * type = &gpuInfo->memoryTypes[i];
-      if (arrayMemoryTypeIsSupported[i] == 1 &&
-          type->isCpuMappable == 1 &&
-        //type->isCpuCoherent == 1 &&
-          gpuInfo->memoryHeaps[type->memoryHeapIndex].isGpuVram == isGpuVram &&
-          gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount > 0)
-      {
-        return i;
-      }
-    }
-  }
-
-  return -1;
-}
-
-static unsigned vfeEmuReBARInternalMemoryTypeIndexPickFirstReadbackIncludingNonCoherent(const RedGpuInfo * gpuInfo, unsigned memoryTypesSupported) {
-  {
-    unsigned index = red2MemoryTypeIndexPickFirstReadback(gpuInfo, memoryTypesSupported);
-    if (index != (unsigned)-1) {
-      return index;
-    }
-  }
-
-  unsigned char arrayMemoryTypeIsSupported[32] = {0};
-  vfeEmuReBARInternalFillMemoryTypeIsSupportedArray(memoryTypesSupported, arrayMemoryTypeIsSupported);
-
-  for (int isGpuVram = 0; isGpuVram < 2; isGpuVram += 1) { // NOTE(Constantine): First, we look for non-VRAM heaps, then can fall back to VRAM heaps.
-    for (unsigned i = 0; i < gpuInfo->memoryTypesCount; i += 1) {
-      const RedMemoryType * type = &gpuInfo->memoryTypes[i];
-      if (arrayMemoryTypeIsSupported[i] == 1 &&
-          type->isCpuMappable == 1 &&
-        //type->isCpuCoherent == 1 &&
-          type->isCpuCached   == 1 &&
-          gpuInfo->memoryHeaps[type->memoryHeapIndex].isGpuVram == isGpuVram &&
-          gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount > 0)
-      {
-        return i;
-      }
-    }
-    for (unsigned i = 0; i < gpuInfo->memoryTypesCount; i += 1) {
-      const RedMemoryType * type = &gpuInfo->memoryTypes[i];
-      if (arrayMemoryTypeIsSupported[i] == 1 &&
-          type->isCpuMappable == 1 &&
-        //type->isCpuCoherent == 1 &&
-          gpuInfo->memoryHeaps[type->memoryHeapIndex].isGpuVram == isGpuVram &&
-          gpuInfo->memoryHeaps[type->memoryHeapIndex].memoryBytesCount > 0)
-      {
-        return i;
-      }
-    }
-  }
-
-  return -1;
-}
-
 VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_context_t context, uint64_t bytesCount, VfeReBARMallocShared * outHandles, const char * optionalFile, int optionalLine) {
   vf_handle_context_t * vkfast = (vf_handle_context_t *)(void *)context;
 
@@ -161,13 +46,13 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(arrayUpload.handle != NULL);
-    REDGPU_2_EXPECTWG((arrayUpload.memoryBytesCount - bytesCount) == 0);
+    REDGPU_2_EXPECTWG((arrayUpload.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, arrayUpload.memoryBytesAlignment))) == 0);
   }
 
   unsigned memoryTypeIndexVram = red2MemoryTypeIndexPickFirstVram(vkfast->gpuInfo, arrayVram.memoryTypesSupported);
   REDGPU_2_EXPECTWG(!"Memory type index pick fail" || (memoryTypeIndexVram != -1));
 
-  unsigned memoryTypeIndexUpload = vfeEmuReBARInternalMemoryTypeIndexPickFirstUploadIncludingNonCoherent(vkfast->gpuInfo, arrayUpload.memoryTypesSupported);
+  unsigned memoryTypeIndexUpload = red2MemoryTypeIndexPickFirstUploadIncludingNonCoherent(vkfast->gpuInfo, arrayUpload.memoryTypesSupported);
   REDGPU_2_EXPECTWG(!"Memory type index pick fail" || (memoryTypeIndexUpload != -1));
 
   RedHandleMemory memoryVram = NULL;
@@ -446,7 +331,7 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedReadbackOnlyF
   unsigned memoryTypeIndexVram = red2MemoryTypeIndexPickFirstVram(vkfast->gpuInfo, arrayVram.memoryTypesSupported);
   REDGPU_2_EXPECTWG(!"Memory type index pick fail" || (memoryTypeIndexVram != -1));
 
-  unsigned memoryTypeIndexReadback = vfeEmuReBARInternalMemoryTypeIndexPickFirstReadbackIncludingNonCoherent(vkfast->gpuInfo, arrayReadback.memoryTypesSupported);
+  unsigned memoryTypeIndexReadback = red2MemoryTypeIndexPickFirstReadbackIncludingNonCoherent(vkfast->gpuInfo, arrayReadback.memoryTypesSupported);
   REDGPU_2_EXPECTWG(!"Memory type index pick fail" || (memoryTypeIndexReadback != -1));
 
   RedHandleMemory memoryVram = NULL;
@@ -646,10 +531,10 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeEmuReBARMallocSharedWithReadbackF
   unsigned memoryTypeIndexVram = red2MemoryTypeIndexPickFirstVram(vkfast->gpuInfo, arrayVram.memoryTypesSupported);
   REDGPU_2_EXPECTWG(!"Memory type index pick fail" || (memoryTypeIndexVram != -1));
 
-  unsigned memoryTypeIndexUpload = vfeEmuReBARInternalMemoryTypeIndexPickFirstUploadIncludingNonCoherent(vkfast->gpuInfo, arrayUpload.memoryTypesSupported);
+  unsigned memoryTypeIndexUpload = red2MemoryTypeIndexPickFirstUploadIncludingNonCoherent(vkfast->gpuInfo, arrayUpload.memoryTypesSupported);
   REDGPU_2_EXPECTWG(!"Memory type index pick fail" || (memoryTypeIndexUpload != -1));
 
-  unsigned memoryTypeIndexReadback = vfeEmuReBARInternalMemoryTypeIndexPickFirstReadbackIncludingNonCoherent(vkfast->gpuInfo, arrayReadback.memoryTypesSupported);
+  unsigned memoryTypeIndexReadback = red2MemoryTypeIndexPickFirstReadbackIncludingNonCoherent(vkfast->gpuInfo, arrayReadback.memoryTypesSupported);
   REDGPU_2_EXPECTWG(!"Memory type index pick fail" || (memoryTypeIndexReadback != -1));
 
   RedHandleMemory memoryVram = NULL;
