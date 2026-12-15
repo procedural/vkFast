@@ -2348,6 +2348,7 @@ GPU_API_PRE void GPU_API_POST vfGetMainMonitorAreaRectangle(int * out4ints, cons
   // https://learn.microsoft.com/ru-ru/windows/win32/api/winuser/nf-winuser-monitorfrompoint
   POINT point = {0};
   HMONITOR hmonitor = MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST);
+  REDGPU_2_EXPECT(hmonitor != NULL);
 
   // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmonitorinfoa
   MONITORINFO monitorInfo = {0};

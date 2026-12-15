@@ -13,6 +13,9 @@ if %ERRORLEVEL% neq 0 goto error
 ..\..\..\c2\c2 -C ..\..\vkfast.c
 if %ERRORLEVEL% neq 0 goto error
 
+..\..\..\c2\c2 -C "..\..\examples\02 150 Lines Of Code\main.c" ..\..\vkfast.c C:\RedGpuSDK\redgpu.c C:\RedGpuSDK\redgpu_2.c
+if %ERRORLEVEL% neq 0 goto error
+
 echo %ESC%[97;42m SUCCESS %ESC%[0m
 pause
 exit /b 0
