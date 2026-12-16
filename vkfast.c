@@ -2351,6 +2351,8 @@ GPU_API_PRE void GPU_API_POST vfGetMainMonitorAreaRectangle(int * out4ints, cons
   REDGPU_2_EXPECT(hmonitor != NULL);
 
   // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmonitorinfoa
+  REDGPU_2_EXPECT(sizeof(long) == 4);
+  REDGPU_2_EXPECT(sizeof(MONITORINFO) == 40);
   MONITORINFO monitorInfo = {0};
   monitorInfo.cbSize = sizeof(MONITORINFO);
   REDGPU_2_EXPECT(GetMonitorInfoA(hmonitor, &monitorInfo));
