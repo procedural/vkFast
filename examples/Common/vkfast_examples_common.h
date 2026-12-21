@@ -176,3 +176,7 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
   #endif
   #define PROCESS_PER_MONITOR_DPI_AWARE 2
 #endif
+
+#if defined(__C2C__) // https://github.com/r-lyeh/c2
+  #pragma comment(lib, "User32")
+#endif
