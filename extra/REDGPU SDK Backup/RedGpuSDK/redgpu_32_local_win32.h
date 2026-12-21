@@ -21,10 +21,10 @@ typedef char *          LPSTR;
 typedef const char *    LPCSTR;
 typedef unsigned short  WCHAR;
 typedef const WCHAR *   LPCWSTR;
-typedef unsigned long   DWORD;
+typedef uint32_t        DWORD;
 typedef int             BOOL;
 typedef unsigned int    UINT;
-typedef long            LONG;
+typedef int32_t         LONG;
 typedef unsigned short  WORD;
 typedef unsigned char   BYTE;
 typedef uintptr_t       WPARAM;
@@ -36,7 +36,7 @@ typedef struct tagPOINT {
 } POINT;
 
 // --- Handles / sentinel values ---
-#define INVALID_HANDLE_VALUE ((HANDLE)(long long)-1)
+#define INVALID_HANDLE_VALUE ((HANDLE)(int64_t)-1)
 
 // --- BOOL values ---
 #define FALSE 0
@@ -102,7 +102,7 @@ typedef struct tagMSG {
 } MSG;
 
 // --- Function pointer type for WNDPROC ---
-typedef long long (*WNDPROC)(HWND, UINT, UINT, LONG);
+typedef int64_t (*WNDPROC)(HWND, UINT, UINT, LONG);
 
 // --- Win32 function prototypes ---
 // Kernel32
@@ -117,13 +117,13 @@ BOOL    __stdcall CloseHandle(HANDLE hObject);
 void    __stdcall OutputDebugStringA(LPCSTR lpOutputString);
 
 // User32
-typedef long long (__stdcall *WNDPROC)(HWND, UINT, UINT, LONG);
-long long __stdcall DefWindowProcA(HWND hWnd, UINT Msg, UINT wParam, LONG lParam);
+typedef int64_t (__stdcall *WNDPROC)(HWND, UINT, UINT, LONG);
+int64_t __stdcall DefWindowProcA(HWND hWnd, UINT Msg, UINT wParam, LONG lParam);
 WORD    __stdcall RegisterClassExA(const WNDCLASSEXA *lpwcx);
 HWND    __stdcall CreateWindowExA(DWORD dwExStyle, LPCSTR lpClassName, LPCSTR lpWindowName, DWORD dwStyle, int X, int Y, int nWidth, int nHeight, HWND hWndParent, void *hMenu, HINSTANCE hInstance, LPVOID lpParam);
 BOOL    __stdcall DestroyWindow(HWND hWnd);
 BOOL    __stdcall PeekMessageA(MSG *lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax, UINT wRemoveMsg);
 BOOL    __stdcall TranslateMessage(const MSG *lpMsg);
-long long __stdcall DispatchMessageA(const MSG *lpMsg);
+int64_t __stdcall DispatchMessageA(const MSG *lpMsg);
 
 #endif // _WIN32
