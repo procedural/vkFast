@@ -119,15 +119,20 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
 #ifdef VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
   #if defined(_WIN32)
     #define GLFW_INCLUDE_NONE
+    #define GLFW_NATIVE_INCLUDE_NONE
     #define GLFW_EXPOSE_NATIVE_WIN32
     #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3.h"       // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
     #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3native.h" // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
     #ifndef VKFAST_EXAMPLES_COMMON_DO_NOT_LINK_GLFW3
-    #pragma comment(lib, "../../Common/glfw-3.4.bin.WIN64/lib-vc2019/glfw3_mt.lib") // NOTE(Constantine): Path relative to example's vs2019/ folder.
+      #if defined(__C2C__) // https://github.com/r-lyeh/c2
+        #pragma comment(lib, "../../Common/glfw-3.4.bin.WIN64/lib-vc2019/glfw3.dll")
+      #else
+        #pragma comment(lib, "../../Common/glfw-3.4.bin.WIN64/lib-vc2019/glfw3_mt.lib") // NOTE(Constantine): Path relative to example's vs2019/ folder.
+        #pragma comment(lib, "User32.lib")
+        #pragma comment(lib, "Shell32.lib")
+        #pragma comment(lib, "Gdi32.lib")
+      #endif
     #endif
-    #pragma comment(lib, "User32.lib")
-    #pragma comment(lib, "Shell32.lib")
-    #pragma comment(lib, "Gdi32.lib")
   #elif defined(__linux__) && !defined(__ANDROID__)
     // brew install glfw
     #define GLFW_INCLUDE_NONE
