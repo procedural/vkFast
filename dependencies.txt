@@ -1,2 +1,2 @@
 https://github.com/redgpu/redgpu/tree/330310ec3e56557510f7adaf3fff5e3a9c8dcf1a
-https://github.com/redgpu/redgpu2/tree/731cf0974323b634d82288313622d583cba7af4b
+https://github.com/redgpu/redgpu2/tree/422cbefc7b1b69188501d946a54a8bb2134b1b72

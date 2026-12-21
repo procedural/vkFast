@@ -27,6 +27,13 @@ typedef unsigned int    UINT;
 typedef long            LONG;
 typedef unsigned short  WORD;
 typedef unsigned char   BYTE;
+typedef uintptr_t       WPARAM;
+typedef intptr_t        LPARAM;
+
+typedef struct tagPOINT {
+  LONG x;
+  LONG y;
+} POINT;
 
 // --- Handles / sentinel values ---
 #define INVALID_HANDLE_VALUE ((HANDLE)(long long)-1)
@@ -87,11 +94,11 @@ typedef struct tagWNDCLASSEXA {
 typedef struct tagMSG {
   HWND   hwnd;
   UINT   message;
-  UINT   wParam;
-  LONG   lParam;
+  WPARAM wParam;
+  LPARAM lParam;
   DWORD  time;
-  LONG   pt_x;
-  LONG   pt_y;
+  POINT  pt;
+  DWORD  lPrivate;
 } MSG;
 
 // --- Function pointer type for WNDPROC ---
