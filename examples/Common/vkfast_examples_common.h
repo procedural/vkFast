@@ -9,37 +9,8 @@
 #include <string.h> // For memcpy
 #include <limits.h> // For INT_MAX
 
-#ifdef __cplusplus
-  #define VKFAST_EXAMPLES_COMMON_EXTERN_C extern "C"
-#else
-  #define VKFAST_EXAMPLES_COMMON_EXTERN_C
-#endif
-
-#if defined(_WIN32)
-  #pragma comment(lib, "shcore") // For SetProcessDpiAwareness
-  //#include <shellscalingapi.h> // For SetProcessDpiAwareness
-  #if defined(__MINGW32__)
-    VKFAST_EXAMPLES_COMMON_EXTERN_C int SetProcessDPIAware();
-  #elif defined(_WIN32)
-    VKFAST_EXAMPLES_COMMON_EXTERN_C long SetProcessDpiAwareness(int value);
-  #endif
-  #define PROCESS_PER_MONITOR_DPI_AWARE 2
-#endif
-
-#ifndef VKFAST_EXAMPLES_COMMON_INCLUDE_GLM // NOTE(Constantine)(20 Sep, 2026): GLM defines its own countof().
-#define countof(x) (sizeof(x) / sizeof((x)[0]))
-#endif
-
 #define FF __FILE__
 #define LL __LINE__
-
-#if defined(_MSC_VER) && defined(_DEBUG)
-  #define _CRTDBG_MAP_ALLOC
-  //#include <crtdbg.h> // For _CrtSetDbgFlag
-  VKFAST_EXAMPLES_COMMON_EXTERN_C int _CrtSetDbgFlag(int _NewFlag);
-  #define _CRTDBG_ALLOC_MEM_DF  0x01 // Turn on debug allocation
-  #define _CRTDBG_LEAK_CHECK_DF 0x20 // Leak check at program exit
-#endif
 
 typedef struct ReiiRgba8 {
   unsigned char r, g, b, a;
@@ -175,4 +146,33 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
   #define profileEnd(x)
   #define profileInsertBegin(x, y, z, w)
   #define profileInsertEnd(x, y, z, w)
+#endif
+
+#if !defined(VKFAST_EXAMPLES_COMMON_INCLUDE_GLM) // NOTE(Constantine)(Sep 20, 2026): GLM defines its own countof().
+#define countof(x) (sizeof(x) / sizeof((x)[0]))
+#endif
+
+#ifdef __cplusplus
+  #define VKFAST_EXAMPLES_COMMON_EXTERN_C extern "C"
+#else
+  #define VKFAST_EXAMPLES_COMMON_EXTERN_C
+#endif
+
+#if defined(_MSC_VER) && defined(_DEBUG) && !defined(VKFAST_EXAMPLES_COMMON_INCLUDE_GLM) // NOTE(Constantine)(Dec 21, 2026): GLM includes _CrtSetDbgFlag() already.
+  #define _CRTDBG_MAP_ALLOC
+  //#include <crtdbg.h> // For _CrtSetDbgFlag
+  VKFAST_EXAMPLES_COMMON_EXTERN_C int _CrtSetDbgFlag(int _NewFlag);
+  #define _CRTDBG_ALLOC_MEM_DF  0x01 // Turn on debug allocation
+  #define _CRTDBG_LEAK_CHECK_DF 0x20 // Leak check at program exit
+#endif
+
+#if defined(_WIN32)
+  #pragma comment(lib, "shcore") // For SetProcessDpiAwareness
+  //#include <shellscalingapi.h> // For SetProcessDpiAwareness
+  #if defined(__MINGW32__)
+    VKFAST_EXAMPLES_COMMON_EXTERN_C int SetProcessDPIAware();
+  #elif defined(_WIN32)
+    VKFAST_EXAMPLES_COMMON_EXTERN_C long SetProcessDpiAwareness(int value);
+  #endif
+  #define PROCESS_PER_MONITOR_DPI_AWARE 2
 #endif

@@ -11,6 +11,8 @@ exit
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
 #include "../Common/vkfast_examples_common.h"
 
+#include <windows.h> // For LARGE_INTEGER
+
 int some_texture_channels_count = 3; // NOTE(Constantine): Hardcoded.
 int some_texture_w = 0;
 int some_texture_h = 0;
