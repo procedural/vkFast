@@ -1,0 +1,1 @@
+cl /std:c11 ..\main.c ..\..\..\vkfast.c C:\RedGpuSDK\redgpu.c C:\RedGpuSDK\redgpu_2.c C:\RedGpuSDK\redgpu_32.c /link user32.lib
