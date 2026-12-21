@@ -43,7 +43,7 @@ typedef void *         HMODULE;
 typedef const char *   LPCSTR;
 typedef unsigned short WCHAR;
 typedef const WCHAR *  LPCWSTR;
-typedef unsigned long  DWORD;
+typedef uint32_t       DWORD;
 typedef int            BOOL;
 typedef unsigned int   UINT;
 typedef int32_t        LONG;
@@ -2351,7 +2351,6 @@ GPU_API_PRE void GPU_API_POST vfGetMainMonitorAreaRectangle(int * out4ints, cons
   REDGPU_2_EXPECT(hmonitor != NULL);
 
   // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmonitorinfoa
-  REDGPU_2_EXPECT(sizeof(long) == 4);
   REDGPU_2_EXPECT(sizeof(MONITORINFO) == 40);
   MONITORINFO monitorInfo = {0};
   monitorInfo.cbSize = sizeof(MONITORINFO);
