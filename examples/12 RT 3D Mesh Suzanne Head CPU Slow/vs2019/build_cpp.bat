@@ -1,0 +1,1 @@
+cl /std:c11 /O2 /arch:AVX2 /EHsc ..\main.cpp ..\..\..\vkfast.c C:\RedGpuSDK\redgpu.c C:\RedGpuSDK\redgpu_2.c C:\RedGpuSDK\redgpu_32.c

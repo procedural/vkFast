@@ -133,9 +133,8 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
         #pragma comment(lib, "../../Common/glfw-3.4.bin.WIN64/lib-vc2019/glfw3.dll")
       #else
         #pragma comment(lib, "../../Common/glfw-3.4.bin.WIN64/lib-vc2019/glfw3_mt.lib") // NOTE(Constantine): Path relative to example's vs2019/ folder.
-        #pragma comment(lib, "User32.lib")
-        #pragma comment(lib, "Shell32.lib")
-        #pragma comment(lib, "Gdi32.lib")
+        #pragma comment(lib, "Gdi32")
+        #pragma comment(lib, "Shell32")
       #endif
     #endif
   #elif defined(__linux__) && !defined(__ANDROID__)
@@ -193,6 +192,6 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
   #define PROCESS_PER_MONITOR_DPI_AWARE 2
 #endif
 
-#if defined(__C2C__) // https://github.com/r-lyeh/c2
+#if defined(_WIN32)
   #pragma comment(lib, "User32")
 #endif

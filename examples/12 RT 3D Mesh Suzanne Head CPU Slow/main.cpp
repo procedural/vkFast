@@ -18,6 +18,16 @@ exit
 
 using namespace tinybvh;
 
+// For <profileapi.h>
+#if defined(_M_X64) || defined(__x86_64__)
+  #define _AMD64_
+#elif defined(_M_IX86) || defined(__i386__)
+  #define _X86_
+#elif defined(_M_ARM64) || defined(__aarch64__)
+  #define _ARM64_
+#endif
+#include <profileapi.h> // For QueryPerformanceFrequency
+
 static void Slow_IntersectTriangles_MollerTrumboreTest(Ray & ray, const bvhvec4 * verts, uint64_t triangles_count, float camera_pos_x, float camera_pos_y, float camera_pos_z) {
   for (uint64_t triIdx = 0; triIdx < triangles_count; triIdx += 1) {
     const uint64_t i0 = triIdx * 3 + 0;
