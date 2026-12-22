@@ -121,9 +121,10 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
     #define GLFW_INCLUDE_NONE
     #define GLFW_NATIVE_INCLUDE_NONE
     #define GLFW_EXPOSE_NATIVE_WIN32
-    typedef void * HWND;
+    #define HWND void *
     #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3.h"       // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
     #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3native.h" // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
+    #undef HWND
     #ifdef APIENTRY
     #undef APIENTRY
     #endif
