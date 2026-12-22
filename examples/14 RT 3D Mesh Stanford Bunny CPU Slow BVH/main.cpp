@@ -18,6 +18,18 @@ exit
 
 using namespace tinybvh;
 
+#if defined(_WIN32)
+  // For <profileapi.h>
+  #if defined(_M_X64) || defined(__x86_64__)
+    #define _AMD64_
+  #elif defined(_M_IX86) || defined(__i386__)
+    #define _X86_
+  #elif defined(_M_ARM64) || defined(__aarch64__)
+    #define _ARM64_
+  #endif
+  #include <profileapi.h> // For QueryPerformanceFrequency
+#endif
+
 static bool IntersectBoxByBboxIndex(bvhvec4 pos, bvhvec4 invDir, float * bvh, uint64_t bboxIdx, float t) {
   bvhvec4 bbox_min;
   bvhvec4 bbox_max;
