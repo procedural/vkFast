@@ -18,6 +18,16 @@ exit
 
 using namespace tinybvh;
 
+// For <profileapi.h>
+#if defined(_M_X64) || defined(__x86_64__)
+  #define _AMD64_
+#elif defined(_M_IX86) || defined(__i386__)
+  #define _X86_
+#elif defined(_M_ARM64) || defined(__aarch64__)
+  #define _ARM64_
+#endif
+#include <profileapi.h> // For QueryPerformanceFrequency
+
 int main() {
 #if defined(__MINGW32__)
   SetProcessDPIAware();

@@ -124,6 +124,9 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
     typedef void * HWND;
     #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3.h"       // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
     #include "../Common/glfw-3.4.bin.WIN64/include/GLFW/glfw3native.h" // https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.bin.WIN64.zip
+    #ifdef APIENTRY
+    #undef APIENTRY
+    #endif
     #ifndef VKFAST_EXAMPLES_COMMON_DO_NOT_LINK_GLFW3
       #if defined(__C2C__) // https://github.com/r-lyeh/c2
         #pragma comment(lib, "../../Common/glfw-3.4.bin.WIN64/lib-vc2019/glfw3.dll")
@@ -164,10 +167,16 @@ static void quatRotateVec3Fast(float * out, const float * v, const float * q) {
   #define VKFAST_EXAMPLES_COMMON_EXTERN_C
 #endif
 
-#if defined(_MSC_VER) && defined(_DEBUG) && !defined(VKFAST_EXAMPLES_COMMON_INCLUDE_GLM) // NOTE(Constantine)(Dec 21, 2026): GLM includes _CrtSetDbgFlag() already.
+#if defined(_MSC_VER) && defined(_DEBUG)
   #define _CRTDBG_MAP_ALLOC
   //#include <crtdbg.h> // For _CrtSetDbgFlag
-  VKFAST_EXAMPLES_COMMON_EXTERN_C int _CrtSetDbgFlag(int _NewFlag);
+    #ifdef __cplusplus
+    extern "C" {
+    #endif
+      __declspec(dllimport) int __cdecl _CrtSetDbgFlag(int _NewFlag);
+    #ifdef __cplusplus
+    }
+    #endif
   #define _CRTDBG_ALLOC_MEM_DF  0x01 // Turn on debug allocation
   #define _CRTDBG_LEAK_CHECK_DF 0x20 // Leak check at program exit
 #endif
