@@ -11,8 +11,6 @@ exit
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
 #include "../Common/vkfast_examples_common.h"
 
-#include <windows.h> // For LARGE_INTEGER
-
 int some_texture_channels_count = 3; // NOTE(Constantine): Hardcoded.
 int some_texture_w = 0;
 int some_texture_h = 0;
@@ -267,6 +265,18 @@ vec3 colorTriangle(vec3 start, vec3 dir) {
   #define FileMap(X_utf16, X_utf8, Y, Z, W) red32FileMap((const short unsigned int *)(X_utf8), Y, Z, W)
 #else
   #error Unsupported OS for now
+#endif
+
+#if defined(_WIN32)
+  // For <profileapi.h>
+  #if defined(_M_X64) || defined(__x86_64__)
+    #define _AMD64_
+  #elif defined(_M_IX86) || defined(__i386__)
+    #define _X86_
+  #elif defined(_M_ARM64) || defined(__aarch64__)
+    #define _ARM64_
+  #endif
+  #include <profileapi.h> // For QueryPerformanceFrequency
 #endif
 
 int main() {
