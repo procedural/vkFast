@@ -1,0 +1,1 @@
+..\..\..\..\c2\c2 ..\main.c ..\..\..\vkfast.c C:\RedGpuSDK\redgpu.c C:\RedGpuSDK\redgpu_2.c C:\RedGpuSDK\redgpu_32.c "..\..\..\extra\vkFast Extensions\REII\vkfast_ext_reii.c"

@@ -2,3 +2,8 @@
 x64/*
 *.vcxproj.user
 texture.ppm
+/*.exe
+/*.obj
+/*.dll
+/*.lib
+/*.exp
