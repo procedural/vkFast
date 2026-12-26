@@ -13,8 +13,21 @@ exit
 #include "../../vkfast.h"
 #include "../../extra/vkFast Extensions/REII/vkfast_ext_reii.h"
 #include "../../extra/vkFast Extensions/ReBAR/vkfast_ext_rebar.h"
+#include "../../extra/ct_universal_stack/ct_universal_stack.h"
 #define VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
 #include "../Common/vkfast_examples_common.h"
+
+#if defined(_WIN32) && defined(_DEBUG)
+  // For <profileapi.h>
+  #if defined(_M_X64) || defined(__x86_64__)
+    #define _AMD64_
+  #elif defined(_M_IX86) || defined(__i386__)
+    #define _X86_
+  #elif defined(_M_ARM64) || defined(__aarch64__)
+    #define _ARM64_
+  #endif
+  #include <profileapi.h> // For QueryPerformanceFrequency
+#endif
 
 // Embree 1.1.0
 #undef min
@@ -83,7 +96,7 @@ int main() {
   _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
   #endif
 
-  #if defined(_WIN32)
+  #if defined(_WIN32) && defined(_DEBUG)
   LARGE_INTEGER frequency = {0};
   REDGPU_2_EXPECTFL(QueryPerformanceFrequency(&frequency) == TRUE); // Query the frequency (ticks per second)
   #endif
@@ -137,16 +150,14 @@ int main() {
   VfeReBARMallocShared vertexDataHandles = {0};
   volatile ReiiVec4 * vertexData = (volatile ReiiVec4 *)vfeReBARMallocShared(ctx, (sizeof(ReiiVec4) * mesh_vertices_count) * 2, &vertexDataHandles);
 
-  ReiiUniStack vertexDataStack = {0};
-  vertexDataStack.arrayHandle         = vertexDataHandles.array.handle;
-  vertexDataStack.arrayPointer        = (unsigned char *)(void *)vertexData;
-  vertexDataStack.stack.base          = (unsigned char *)(void *)vertexData;
-  vertexDataStack.stack.bytesCountMax = vertexDataHandles.bytesCount;
+  CtUniStack vertexDataStack = {0};
+  vertexDataStack.base          = (unsigned char *)(void *)vertexData;
+  vertexDataStack.bytesCountMax = vertexDataHandles.bytesCount;
 
-  ReiiUniStack pos_stack = {0};
-  ReiiUniStack col_stack = {0};
-  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, sizeof(ReiiVec4) * mesh_vertices_count, &pos_stack, FF, LL);
-  reiiUniStackViewAndAdvanceExFL(&vertexDataStack, sizeof(ReiiVec4) * mesh_vertices_count, &col_stack, FF, LL);
+  CtUniStack pos_stack = {0};
+  CtUniStack col_stack = {0};
+  ctUniStackViewAndAdvanceFL(&vertexDataStack, sizeof(ReiiVec4) * mesh_vertices_count, &pos_stack, FF, LL);
+  ctUniStackViewAndAdvanceFL(&vertexDataStack, sizeof(ReiiVec4) * mesh_vertices_count, &col_stack, FF, LL);
 
   VfeReBARMallocShared pixelsCpuFloatHandles = {0};
   void * pixelsCpuFloat = (void *)vfeReBARMallocShared(ctx, sizeof(float) * 4 * window_w * window_h, &pixelsCpuFloatHandles);
@@ -243,7 +254,7 @@ int main() {
   reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputdstex, RED_MULTISAMPLE_COUNT_BITFLAG_4);
   reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0);
   reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 1);
-  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0, REII_TEXTURE_TEXEL_FORMAT_DS, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_DS, REII_TEXTURE_TEXEL_TYPE_FLOAT, 4, NULL, 1, &gpu_thread, array65536);
+  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0, REII_TEXTURE_TEXEL_FORMAT_DS, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_DS, REII_TEXTURE_TEXEL_TYPE_FLOAT, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
   ReiiHandleTextureMemory outputTexMemory = {0};
   reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_OUTPUT_COLOR, (288/*mb*/ * 1024 * 1024), &outputTexMemory);
@@ -252,7 +263,7 @@ int main() {
   reiiCreateTextureFromTextureMemory(ctx, &outputTexMemory, REII_TEXTURE_BINDING_2D, &houtputtex);
   reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0);
   reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputtex, 1);
-  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
   ReiiHandleTextureMemory outputMSTexMemory = {0};
   reiiCreateTextureMemory(ctx, GPU_EXTRA_REII_TEXTURE_TYPE_OUTPUT_COLOR_MSAA, (288/*mb*/ * 1024 * 1024), &outputMSTexMemory);
@@ -262,7 +273,7 @@ int main() {
   reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputmstex, RED_MULTISAMPLE_COUNT_BITFLAG_4);
   reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0);
   reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 1);
-  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+  reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
   uint64_t batch = 0;
   ReiiHandleCommandList hlist = {0};
@@ -406,7 +417,7 @@ int main() {
       continue;
     }
 
-    #if defined(_WIN32)
+    #if defined(_WIN32) && defined(_DEBUG)
     LARGE_INTEGER t_start = {0};
     QueryPerformanceCounter(&t_start);
     #endif
@@ -440,18 +451,18 @@ int main() {
         reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputdstex, RED_MULTISAMPLE_COUNT_BITFLAG_4);
         reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0);
         reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 1);
-        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0, REII_TEXTURE_TEXEL_FORMAT_DS, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_DS, REII_TEXTURE_TEXEL_TYPE_FLOAT, 4, NULL, 1, &gpu_thread, array65536);
+        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputdstex, 0, REII_TEXTURE_TEXEL_FORMAT_DS, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_DS, REII_TEXTURE_TEXEL_TYPE_FLOAT, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
         reiiCreateTextureFromTextureMemory(ctx, &outputTexMemory, REII_TEXTURE_BINDING_2D, &houtputtex);
         reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0);
         reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputtex, 1);
-        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputtex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
         reiiCreateTextureFromTextureMemory(ctx, &outputMSTexMemory, REII_TEXTURE_BINDING_2D, &houtputmstex);
         reiiTextureSetStateMsaa(ctx, REII_TEXTURE_BINDING_2D, outputmstex, RED_MULTISAMPLE_COUNT_BITFLAG_4);
         reiiTextureSetStateMipmap(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0);
         reiiTextureSetStateMipmapLevelsCount(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 1);
-        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536);
+        reiiTextureDefineAndCopyFromCpu(ctx, REII_TEXTURE_BINDING_2D, outputmstex, 0, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, window_w, window_h, REII_TEXTURE_TEXEL_FORMAT_RGBA_GAMMA_CORRECTED, REII_TEXTURE_TEXEL_TYPE_U8, 4, NULL, 1, &gpu_thread, array65536, FF, LL);
 
         device->rtDecRef(framebuffer);
         framebuffer = device->rtNewFrameBuffer("RGB_FLOAT32", window_w, window_h, 1);
@@ -575,41 +586,43 @@ int main() {
       reiiCommandListReset(ctx, list);
       reiiCommandSetViewportEx(ctx, list, 0, 0, window_w, window_h, 0, 1);
       reiiCommandSetScissor(ctx, list, 0, 0, window_w, window_h);
-      ReiiVec4 clearC = (ReiiVec4){0.f, 0.f, 0.25f, 1.f};
+      ReiiVec4 clearC = ReiiVec4{0.f, 0.f, 0.25f, 1.f};
       clearC.r *= clearC.r;
       clearC.g *= clearC.g;
       clearC.b *= clearC.b;
       //clearC.a *= clearC.a; // Do not gamma correct alpha
       reiiCommandClearTexture(ctx, list, outputdstex, outputmstex, outputmstex->texture, REII_CLEAR_DEPTH_BIT | REII_CLEAR_COLOR_BIT, 0.f, 0, clearC.b, clearC.g, clearC.r, clearC.a);
       reiiCommandMeshSetState(ctx, list, &mesh_state, NULL);
+      for (int i = 0; i < mesh_vertices_count; i += 1) {
+        ReiiVec4 * col = (ReiiVec4 *)ctUniStackPushFL(&col_stack, sizeof(ReiiVec4), FF, LL);
+        ReiiVec4 * pos = (ReiiVec4 *)ctUniStackPushFL(&pos_stack, sizeof(ReiiVec4), FF, LL);
+
+        col[0] = ReiiVec4{0.1f, 0, i * 0.00025f, 1};
+        pos->x = g_suzanne_verticesPosition[i * 3 + 0];
+        pos->y = g_suzanne_verticesPosition[i * 3 + 1];
+        pos->z = g_suzanne_verticesPosition[i * 3 + 2];
+        pos->w = 1;
+      }
       reiiCommandBindNewBindingsSet(ctx, list, countof(slots), slots);
-      reiiCommandBindStorageRaw(ctx, list, 0, 1, &pos_stack.storageRaw);
-      reiiCommandBindStorageRaw(ctx, list, 1, 1, &col_stack.storageRaw);
+      RedStructMemberArray posStorageRaw = {0};
+      RedStructMemberArray colStorageRaw = {0};
+      vfeReBARGetStorageRawFL(ctx, &vertexDataHandles, pos_stack.base, pos_stack.bytesCountTaken, &posStorageRaw, FF, LL);
+      vfeReBARGetStorageRawFL(ctx, &vertexDataHandles, col_stack.base, col_stack.bytesCountTaken, &colStorageRaw, FF, LL);
+      reiiCommandBindStorageRaw(ctx, list, 0, 1, &posStorageRaw);
+      reiiCommandBindStorageRaw(ctx, list, 1, 1, &colStorageRaw);
       reiiCommandBindNewBindingsEnd(ctx, list);
       reiiCommandBindVariablesCopy(ctx, list, 0 * sizeof(ReiiVec4), 1 * sizeof(ReiiVec4), &camera_pos);
       reiiCommandBindVariablesCopy(ctx, list, 1 * sizeof(ReiiVec4), 1 * sizeof(ReiiVec4), &camera_quat);
       float fov_xy[2] = {fov_x, fov_y};
       reiiCommandBindVariablesCopy(ctx, list, 2 * sizeof(ReiiVec4), sizeof(fov_xy), fov_xy);
-      {
-        for (int i = 0; i < mesh_vertices_count; i += 1) {
-          ReiiVec4 * col = (ReiiVec4 *)ctUniStackPushFL(&col_stack.stack, sizeof(ReiiVec4), FF, LL);
-          ReiiVec4 * pos = (ReiiVec4 *)ctUniStackPushFL(&pos_stack.stack, sizeof(ReiiVec4), FF, LL);
-
-          col[0] = (ReiiVec4){0.1f, 0, i * 0.00025f, 1};
-          pos->x = g_suzanne_verticesPosition[i * 3 + 0];
-          pos->y = g_suzanne_verticesPosition[i * 3 + 1];
-          pos->z = g_suzanne_verticesPosition[i * 3 + 2];
-          pos->w = 1;
-        }
-        ctUniStackResetFL(&pos_stack.stack, FF, LL);
-        ctUniStackResetFL(&col_stack.stack, FF, LL);
-      }
       reiiCommandRenderTargetSet(ctx, list, outputdstex, outputmstex, outputmstex->texture);
       reiiCommandMeshLaunchThreads(ctx, list, 0, mesh_vertices_count, 0, 1);
       reiiCommandRenderTargetEnd(ctx, list);
       reiiCommandResolveMsaaColorTexture(ctx, list, outputmstex, outputtex);
       vfBatchBarrierMemory(ctx, batch, FF, LL);
       vfBatchEnd(ctx, batch, FF, LL);
+      ctUniStackResetFL(&pos_stack, FF, LL);
+      ctUniStackResetFL(&col_stack, FF, LL);
 
       RedHandleCalls batchRaw = vfBatchGetRawHandle(ctx, batch, FF, LL);
       uint64_t wait = vfAsyncBatchExecuteRaw(ctx, 1, &batchRaw, 1, &gpu_thread, array65536, FF, LL);
@@ -652,12 +665,12 @@ int main() {
     mouse_y_prev = mouse_y;
     mouse_right_mouse_button_state_prev = mouse_right_mouse_button_state;
 
-    #if defined(_WIN32)
+    #if defined(_WIN32) && defined(_DEBUG)
     LARGE_INTEGER t_end = {0};
     QueryPerformanceCounter(&t_end);
     #endif
 
-    #if defined(_WIN32)
+    #if defined(_WIN32) && defined(_DEBUG)
     {
       LONGLONG elapsedTicks = t_end.QuadPart - t_start.QuadPart;
       LONGLONG nanoseconds = (elapsedTicks * 1000000000LL) / frequency.QuadPart;
@@ -706,4 +719,8 @@ int main() {
   vfeReBARFreeShared(ctx, &pixelsGpuRgba8Handles);
   vfContextDeinit(ctx, FF, LL);
   glfwTerminate();
+}
+
+void ctUniStackCallbackError(CtUniStack * stack, const char * error, const char * functionName, const char * optionalFile, int optionalLine) {
+  red2Crash(error, functionName, NULL, optionalFile, optionalLine);
 }
