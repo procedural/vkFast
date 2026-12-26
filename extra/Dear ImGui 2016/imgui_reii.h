@@ -4,7 +4,7 @@
 #if defined(VKFAST_EXTRA_INCLUDED_GLFW3_TO_SDL3)
   #include "../GLFW3 to SDL3/vkfast_extra_glfw3_to_sdl3.h"
 #endif
-#include "..\..\extra\ct_universal_stack\ct_universal_stack.h"
+#include "../../extra/ct_universal_stack/ct_universal_stack.h"
 
 typedef enum ImguiKey {
   IMGUI_KEY_TAB,
