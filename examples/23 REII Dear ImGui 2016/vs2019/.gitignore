@@ -6,3 +6,8 @@ imgui.ini
 NotoSans.ttf
 profile.dll
 github_procedural_profile.json
+/*.exe
+/*.obj
+/*.dll
+/*.lib
+/*.exp

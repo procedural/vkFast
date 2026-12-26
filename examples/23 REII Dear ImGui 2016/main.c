@@ -21,6 +21,18 @@ LD_LIBRARY_PATH=. XDG_SESSION_TYPE=x11 ./a.out
 // NOTE(Constantine): Dear ImGui 2016 needs GLFW.
 #include "../../extra/Dear ImGui 2016/imgui_reii.h"
 
+#if defined(_WIN32) && defined(_DEBUG)
+  // For <profileapi.h>
+  #if defined(_M_X64) || defined(__x86_64__)
+    #define _AMD64_
+  #elif defined(_M_IX86) || defined(__i386__)
+    #define _X86_
+  #elif defined(_M_ARM64) || defined(__aarch64__)
+    #define _ARM64_
+  #endif
+  #include <profileapi.h> // For QueryPerformanceFrequency
+#endif
+
 int main() {
 #if defined(__MINGW32__)
   SetProcessDPIAware();
@@ -32,7 +44,7 @@ int main() {
   _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif
 
-#if defined(_WIN32)
+#if defined(_WIN32) && defined(_DEBUG)
   LARGE_INTEGER frequency = {0};
   REDGPU_2_EXPECTFL(QueryPerformanceFrequency(&frequency) == TRUE); // Query the frequency (ticks per second)
 #endif
@@ -426,7 +438,7 @@ int main() {
       continue;
     }
 
-    #if defined(_WIN32)
+    #if defined(_WIN32) && defined(_DEBUG)
     LARGE_INTEGER t_start = {0};
     QueryPerformanceCounter(&t_start);
     #endif
@@ -669,12 +681,12 @@ int main() {
 
     frame += 1;
 
-    #if defined(_WIN32)
+    #if defined(_WIN32) && defined(_DEBUG)
     LARGE_INTEGER t_end = {0};
     QueryPerformanceCounter(&t_end);
     #endif
 
-    #if defined(_WIN32)
+    #if defined(_WIN32) && defined(_DEBUG)
     {
       LONGLONG elapsedTicks = t_end.QuadPart - t_start.QuadPart;
       LONGLONG nanoseconds = (elapsedTicks * 1000000000LL) / frequency.QuadPart;
@@ -717,3 +729,7 @@ int main() {
 void ctUniStackCallbackError(CtUniStack* stack, const char* error, const char* functionName, const char* optionalFile, int optionalLine) {
   red2Crash(error, functionName, NULL, optionalFile, optionalLine);
 }
+
+#if defined(__C2C__)
+  #pragma comment(lib, "imgui-cb7e1c18b.dll")
+#endif
