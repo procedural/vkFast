@@ -19,7 +19,17 @@
 #include <stdio.h> // For _popen, _pclose
 #include <math.h>  // For log2
 #if defined(_WIN32)
-  #include <windows.h> // GetFileSizeEx
+  //#include <windows.h> // For GetFileSizeEx
+  #define BOOL int
+  #define HANDLE void *
+  #define PLARGE_INTEGER size_t *
+  #ifdef __cplusplus
+  extern "C" {
+  #endif
+    __declspec(dllimport) BOOL __cdecl GetFileSizeEx(HANDLE hFile, PLARGE_INTEGER lpFileSize);
+  #ifdef __cplusplus
+  }
+  #endif
 #endif
 
 #ifdef __linux__
