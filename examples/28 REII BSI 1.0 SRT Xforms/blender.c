@@ -2,9 +2,7 @@
 
 #define countof(x) (sizeof(x) / sizeof((x)[0]))
 
-struct int3   { int   x, y, z; };
-struct float2 { float x, y; };
-struct float4 { float x, y, z, w; };
+#include "blender.h"
 
 struct int3 blender_mesh_indices[] = {
   #include "../27 REII Blender Simple Importer 1.0/BlenderMeshHeaders/06_May_2026_21h_44m_54s/mesh_indices.h"

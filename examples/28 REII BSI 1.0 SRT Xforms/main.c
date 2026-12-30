@@ -16,9 +16,7 @@ exit
 #define VKFAST_EXAMPLES_COMMON_INCLUDE_GLFW3
 #include "../Common/vkfast_examples_common.h"
 
-struct int3   { int   x, y, z; };
-struct float2 { float x, y; };
-struct float4 { float x, y, z, w; };
+#include "blender.h"
 
 enum blender_mesh_enums {
   #include "../27 REII Blender Simple Importer 1.0/BlenderMeshHeaders/06_May_2026_21h_44m_54s/mesh_enums.h"
