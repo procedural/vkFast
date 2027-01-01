@@ -110,3 +110,8 @@ vec3:
 
 vec4:
  * `vec4 abcd;`
+
+Milestones
+----------
+
+Jan 01, 2027: vkFast now works on WSL2's LLVMpipe (LLVM 21.1.8) driver.

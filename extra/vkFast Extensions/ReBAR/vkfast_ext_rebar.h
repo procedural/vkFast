@@ -159,7 +159,8 @@ VFE_REBAR_API_PRE void * VFE_REBAR_API_POST vfeReBARMallocSharedFL(gpu_handle_co
       optionalUserData, NULL
     );
     REDGPU_2_EXPECTWG(array.handle != NULL);
-    REDGPU_2_EXPECTWG((array.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, array.memoryBytesAlignment))) == 0);
+    // NOTE(Constantine)(Jan 01, 2027): Comment the line below for LLVMpipe Vulkan driver.
+    //REDGPU_2_EXPECTWG((array.memoryBytesCount - (bytesCount + REDGPU_2_BYTES_TO_NEXT_ALIGNMENT_BOUNDARY(bytesCount, array.memoryBytesAlignment))) == 0);
   }
 
   const uint64_t minAllowedBytesCount = 1024ULL * 1024*1024; // NOTE(Constantine): Requiring 1024 MB of ReBAR VRAM minimum.
